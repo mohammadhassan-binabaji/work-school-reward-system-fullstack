@@ -5,7 +5,7 @@
 /* ==========================================================================
  * Neo-Arcade Semantic Design Tokens
  * Default (:root & .dark) preserves the original dark theme pixel-for-pixel.
- * .light activates the Neo-Arcade Lumina Edition (lavender-white + purple + cyan).
+ * .light activates the Neo-Arcade Ice-White Edition (pale blue-white + cobalt + cyan).
  * RGB triplets allow Tailwind v3 opacity modifiers (e.g. bg-canvas/90).
  * ========================================================================== */
 @layer base {
@@ -265,54 +265,54 @@
   :root.light {
     color-scheme: light;
 
-    /* Backgrounds & Surfaces (Soft Lavender-White + Crisp White Cards) */
-    --bg-canvas: 244 241 252;         /* #F4F1FC */
-    --bg-canvas-accent: 237 232 250;  /* #EDE8FA */
+    /* Backgrounds & Surfaces (Very Pale Ice-Blue White + Pure White Cards) */
+    --bg-canvas: 244 248 253;         /* #F4F8FD */
+    --bg-canvas-accent: 236 243 252;  /* #ECF3FC */
     --bg-card: 255 255 255;           /* #FFFFFF */
     --bg-elevated: 255 255 255;       /* #FFFFFF */
-    --bg-surface: 234 228 247;        /* #EAE4F7 */
-    --bg-surface-hover: 225 217 244;  /* #E1D9F4 */
-    --bg-subtle: 248 246 254;         /* #F8F6FE */
-    --bg-well: 246 243 253;           /* #F6F3FD */
-    --bg-control: 226 218 243;        /* #E2DAF3 */
-    --bg-unread: 241 235 255;         /* #F1EBFF */
-    --bg-disabled: 236 231 246;       /* #ECE7F6 */
-    --bg-scrim: 26 16 51;             /* #1A1033 */
-    --bg-scrim-strong: 26 16 51;      /* #1A1033 */
-    --scrim-bg: rgba(26, 16, 51, 0.42);
-    --scrim-strong-bg: rgba(26, 16, 51, 0.50);
-    --bg-tooltip: 26 16 51;           /* #1A1033 high-contrast HUD pill */
-    --overlay-hover: rgba(91, 33, 182, 0.04);
-    --overlay-active: rgba(91, 33, 182, 0.08);
+    --bg-surface: 234 241 250;        /* #EAF1FA */
+    --bg-surface-hover: 223 233 247;  /* #DFE9F7 */
+    --bg-subtle: 247 250 254;         /* #F7FAFE */
+    --bg-well: 245 249 254;           /* #F5F9FE */
+    --bg-control: 227 236 247;        /* #E3ECF7 */
+    --bg-unread: 235 244 255;         /* #EBF4FF */
+    --bg-disabled: 237 242 248;       /* #EDF2F8 */
+    --bg-scrim: 11 23 42;             /* #0B172A */
+    --bg-scrim-strong: 11 23 42;      /* #0B172A */
+    --scrim-bg: rgba(11, 23, 42, 0.42);
+    --scrim-strong-bg: rgba(11, 23, 42, 0.50);
+    --bg-tooltip: 15 31 58;           /* #0F1F3A high-contrast HUD pill */
+    --overlay-hover: rgba(29, 78, 216, 0.04);
+    --overlay-active: rgba(29, 78, 216, 0.08);
 
-    /* Typography (Cosmic Plum-Ink, WCAG AA+ verified) */
-    --text-primary: 26 16 51;         /* #1A1033 (18.01:1 on #FFF) */
-    --text-body: 26 16 51;            /* #1A1033 */
-    --text-secondary: 62 51 92;       /* #3E335C (11.46:1 on #FFF) */
-    --text-soft: 51 40 78;            /* #33284E */
-    --text-muted: 95 84 125;          /* #5F547D (6.88:1 on #FFF) */
-    --text-subtle: 112 101 142;       /* #70658E (5.33:1 on #FFF) */
+    /* Typography (Cool Navy-Slate Ink, WCAG AA+ verified) */
+    --text-primary: 15 29 54;         /* #0F1D36 (16.81:1 on #FFF) */
+    --text-body: 15 29 54;            /* #0F1D36 */
+    --text-secondary: 44 64 94;       /* #2C405E (10.49:1 on #FFF) */
+    --text-soft: 34 52 82;            /* #223452 */
+    --text-muted: 78 98 127;          /* #4E627F (6.22:1 on #FFF) */
+    --text-subtle: 92 112 141;        /* #5C708D (5.05:1 on #FFF) */
     --text-inverse: 255 255 255;      /* #FFFFFF */
-    --text-disabled: 107 98 133;      /* #6B6285 (4.67:1 on #ECE7F6) */
+    --text-disabled: 87 105 130;      /* #576982 (AA+ on #EDF2F8) */
 
-    /* Borders & Dividers */
-    --border-subtle: 230 224 245;     /* #E6E0F5 */
-    --border-default: 215 206 240;    /* #D7CEF0 */
-    --border-strong: 185 173 214;     /* #B9ADD6 */
-    --border-control: 142 128 179;    /* #8E80B3 (3.57:1 on #FFF) */
-    --border-handle: 196 181 253;     /* #C4B5FD */
-    --border-focus: 109 40 217;       /* #6D28D9 (7.10:1 on #FFF) */
+    /* Borders & Dividers (Cool Pale Blue-Gray, zero lilac/pink tint) */
+    --border-subtle: 225 234 245;     /* #E1EAF5 */
+    --border-default: 209 223 238;    /* #D1DFEE */
+    --border-strong: 182 202 224;     /* #B6CAE0 */
+    --border-control: 114 140 173;    /* #728CAD (≥3.2:1 on #FFF & #F5F9FE) */
+    --border-handle: 182 202 224;     /* #B6CAE0 */
+    --border-focus: 29 78 216;        /* #1D4ED8 (6.70:1 on #FFF) */
 
-    /* Brand Primary (Deep Royal Arcade Purple) */
-    --brand-primary: 91 33 182;       /* #5B21B6 (8.98:1 w/ white) */
-    --brand-primary-hover: 76 29 149; /* #4C1D95 (10.95:1 w/ white) */
-    --brand-primary-bright: 109 40 217; /* #6D28D9 */
-    --brand-primary-vivid: 124 58 237;  /* #7C3AED */
+    /* Brand Primary (Electric Royal Cobalt Blue — Futuristic Arcade) */
+    --brand-primary: 29 78 216;       /* #1D4ED8 (6.70:1 w/ white) */
+    --brand-primary-hover: 30 64 175; /* #1E40AF (8.72:1 w/ white) */
+    --brand-primary-bright: 37 99 235;/* #2563EB */
+    --brand-primary-vivid: 2 132 199; /* #0284C7 */
     --brand-on-primary: 255 255 255;  /* #FFFFFF */
-    --brand-soft-bg: #F3E8FF;
-    --brand-soft-border: rgba(109, 40, 217, 0.35);
-    --brand-text: #5B21B6;
-    --brand-text-muted: #5B21B6;
+    --brand-soft-bg: #EFF6FF;
+    --brand-soft-border: rgba(37, 99, 235, 0.34);
+    --brand-text: #1D4ED8;
+    --brand-text-muted: #1E40AF;
 
     /* Core Arcade Accents (Gamified, WCAG AA+ verified) */
     --accent-green: 21 128 61;        /* #15803D (5.02:1 w/ white & on white) */
@@ -339,49 +339,49 @@
     --accent-gold: 217 119 6;         /* #D97706 border/badge accent */
     --accent-gold-text: 146 64 14;    /* #92400E (7.09:1 on white) */
     --accent-gold-fill: 245 158 11;   /* #F59E0B decorative star/crown */
-    --accent-gold-on: 26 16 51;       /* #1A1033 */
+    --accent-gold-on: 15 29 54;       /* #0F1D36 */
 
     /* Keyline Card Borders (Preserves Neo-Arcade 1.5px Silhouette) */
-    --keyline-green: rgba(21, 128, 61, 0.38);
-    --keyline-red: rgba(220, 38, 38, 0.40);
-    --keyline-cyan: rgba(8, 145, 178, 0.42);
-    --keyline-gold: rgba(180, 83, 9, 0.42);
-    --keyline-primary: rgba(109, 40, 217, 0.35);
-    --nav-border: rgba(109, 40, 217, 0.25);
-    --unread-border: rgba(109, 40, 217, 0.35);
-    --unread-shadow: 0 6px 18px -6px rgba(91, 33, 182, 0.14);
+    --keyline-green: rgba(21, 128, 61, 0.36);
+    --keyline-red: rgba(220, 38, 38, 0.38);
+    --keyline-cyan: rgba(8, 145, 178, 0.40);
+    --keyline-gold: rgba(180, 83, 9, 0.40);
+    --keyline-primary: rgba(37, 99, 235, 0.34);
+    --nav-border: rgba(37, 99, 235, 0.22);
+    --unread-border: rgba(37, 99, 235, 0.34);
+    --unread-shadow: 0 6px 18px -6px rgba(29, 78, 216, 0.14);
 
-    /* Tactile Daylight Shadows (Soft Ambient + Subtle Arcade Bevel) */
+    /* Tactile Daylight Shadows (Crisp Blue-Slate Ambient + Subtle Arcade Bevel) */
     --shadow-accent-green: 0 6px 14px -4px rgba(21, 128, 61, 0.28);
     --shadow-accent-red: 0 6px 14px -4px rgba(220, 38, 38, 0.28);
     --shadow-accent-cyan: 0 6px 14px -4px rgba(8, 145, 178, 0.28);
     --shadow-accent-gold: 0 6px 20px -6px rgba(217, 119, 6, 0.24);
-    --shadow-card: 0 4px 16px -4px rgba(76, 29, 149, 0.08), 0 1px 2px rgba(26, 16, 51, 0.04);
-    --shadow-card-primary: 0 8px 24px -8px rgba(91, 33, 182, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    --shadow-card-win: 0 8px 24px -8px rgba(21, 128, 61, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    --shadow-card-red: 0 8px 24px -8px rgba(220, 38, 38, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    --shadow-card-cyan: 0 8px 24px -8px rgba(8, 145, 178, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --shadow-card: 0 4px 16px -4px rgba(15, 29, 54, 0.07), 0 1px 2px rgba(15, 29, 54, 0.04);
+    --shadow-card-primary: 0 8px 24px -8px rgba(29, 78, 216, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --shadow-card-win: 0 8px 24px -8px rgba(21, 128, 61, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --shadow-card-red: 0 8px 24px -8px rgba(220, 38, 38, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --shadow-card-cyan: 0 8px 24px -8px rgba(8, 145, 178, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.92);
     --shadow-card-gold: 0 6px 20px -6px rgba(217, 119, 6, 0.22);
     --shadow-card-danger: 0 16px 40px -12px rgba(220, 38, 38, 0.22);
-    --shadow-modal-force: 0 18px 46px -12px rgba(220, 38, 38, 0.25);
-    --shadow-toast-cyan: 0 12px 30px -8px rgba(8, 145, 178, 0.24);
-    --shadow-btn-primary: 0 3px 0 0 #3B0764, 0 8px 18px -6px rgba(91, 33, 182, 0.42);
+    --shadow-modal-force: 0 18px 46px -12px rgba(220, 38, 38, 0.24);
+    --shadow-toast-cyan: 0 12px 30px -8px rgba(8, 145, 178, 0.22);
+    --shadow-btn-primary: 0 3px 0 0 #1E3A8A, 0 8px 18px -6px rgba(29, 78, 216, 0.38);
     --shadow-btn-win: 0 3px 0 0 #14532D, 0 8px 18px -6px rgba(21, 128, 61, 0.35);
     --shadow-btn-cyan: 0 3px 0 0 #155E75, 0 8px 18px -6px rgba(14, 116, 144, 0.35);
     --shadow-btn-danger: 0 3px 0 0 #991B1B, 0 8px 18px -6px rgba(220, 38, 38, 0.35);
-    --shadow-nav: 0 -8px 28px -8px rgba(76, 29, 149, 0.14);
-    --shadow-nav-item: 0 2px 10px -2px rgba(91, 33, 182, 0.18);
-    --shadow-sheet: 0 -12px 40px -10px rgba(26, 16, 51, 0.20);
-    --shadow-sheet-green: 0 -10px 30px -8px rgba(21, 128, 61, 0.22);
-    --shadow-sheet-red: 0 -10px 30px -8px rgba(220, 38, 38, 0.22);
-    --shadow-sheet-cyan: 0 -10px 30px -8px rgba(8, 145, 178, 0.22);
-    --shadow-sheet-gold: 0 -10px 30px -8px rgba(217, 119, 6, 0.22);
-    --shadow-shell: 0 0 40px rgba(76, 29, 149, 0.08);
-    --shadow-tooltip: 0 8px 22px -6px rgba(26, 16, 51, 0.35);
-    --shadow-icon-danger: 0 4px 14px -4px rgba(220, 38, 38, 0.20);
-    --focus-ring: 0 0 0 4px rgba(109, 40, 217, 0.20);
+    --shadow-nav: 0 -8px 28px -8px rgba(15, 29, 54, 0.11);
+    --shadow-nav-item: 0 2px 10px -2px rgba(29, 78, 216, 0.16);
+    --shadow-sheet: 0 -12px 40px -10px rgba(15, 29, 54, 0.18);
+    --shadow-sheet-green: 0 -10px 30px -8px rgba(21, 128, 61, 0.20);
+    --shadow-sheet-red: 0 -10px 30px -8px rgba(220, 38, 38, 0.20);
+    --shadow-sheet-cyan: 0 -10px 30px -8px rgba(8, 145, 178, 0.20);
+    --shadow-sheet-gold: 0 -10px 30px -8px rgba(217, 119, 6, 0.20);
+    --shadow-shell: 0 0 40px rgba(15, 29, 54, 0.07);
+    --shadow-tooltip: 0 8px 22px -6px rgba(15, 29, 54, 0.32);
+    --shadow-icon-danger: 0 4px 14px -4px rgba(220, 38, 38, 0.18);
+    --focus-ring: 0 0 0 4px rgba(37, 99, 235, 0.20);
 
-    /* Semantic Status Badges (all AA+ ≥ 5.36:1) */
+    /* Semantic Status Badges (all AA+ ≥ 5.36:1, zero pink/lilac tint) */
     --status-success-bg: #ECFDF5;
     --status-success-bg-strong: #D1FAE5;
     --status-success-fg: #065F46;
@@ -410,52 +410,52 @@
     --status-warning-btn-hover: #92400E;
     --status-warning-btn-fg: #FFFFFF;
 
-    --status-danger-bg: #FFF1F2;
-    --status-danger-fg: #9F1239;
-    --status-danger-fg-soft: #9F1239;
-    --status-danger-border: #FDA4AF;
-    --status-danger-shadow: 0 2px 8px -2px rgba(225, 29, 72, 0.20);
+    --status-danger-bg: #FEF2F2;
+    --status-danger-fg: #991B1B;
+    --status-danger-fg-soft: #B91C1C;
+    --status-danger-border: #FCA5A5;
+    --status-danger-shadow: 0 2px 8px -2px rgba(220, 38, 38, 0.18);
 
-    --status-violet-bg: #F3E8FF;
-    --status-violet-fg: #5B21B6;
-    --status-violet-border: #D8B4FE;
+    --status-violet-bg: #EEF2FF;
+    --status-violet-fg: #3730A3;
+    --status-violet-border: #C7D2FE;
 
-    --status-neutral-bg: #EFEBF9;
-    --status-neutral-fg: #4B4166;
-    --status-neutral-border: #CFC5E8;
+    --status-neutral-bg: #EDF2F8;
+    --status-neutral-fg: #3B4F6B;
+    --status-neutral-border: #CBD8E8;
 
     /* Header, Gradients, Chat & Mascots */
-    --grad-arcade-primary: linear-gradient(135deg, #5B21B6 0%, #7C3AED 100%);
+    --grad-arcade-primary: linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
     --grad-energy-cyan: linear-gradient(90deg, #0E7490 0%, #06B6D4 100%);
-    --grad-avatar-ring: linear-gradient(135deg, #6D28D9 0%, #06B6D4 55%, #16A34A 100%);
-    --grad-mascot-aura: linear-gradient(135deg, rgba(124, 58, 237, 0.45) 0%, rgba(6, 182, 212, 0.45) 100%);
-    --mascot-aura-opacity: 0.26;
-    --mascot-shadow: drop-shadow(0 10px 22px rgba(91, 33, 182, 0.16));
-    --brand-stage-bg: radial-gradient(circle at 50% 55%, rgba(224, 231, 255, 0.85) 0%, rgba(236, 254, 255, 0.72) 42%, transparent 72%);
-    --tier-chip-bg: #F3E8FF;
-    --tier-chip-fg: #5B21B6;
-    --tier-chip-border: #DDD6FE;
-    --ambient-blob-primary: rgba(124, 58, 237, 0.10);
-    --ambient-blob-red: rgba(220, 38, 38, 0.08);
+    --grad-avatar-ring: linear-gradient(135deg, #2563EB 0%, #06B6D4 55%, #16A34A 100%);
+    --grad-mascot-aura: linear-gradient(135deg, rgba(37, 99, 235, 0.36) 0%, rgba(6, 182, 212, 0.42) 100%);
+    --mascot-aura-opacity: 0.24;
+    --mascot-shadow: drop-shadow(0 10px 22px rgba(29, 78, 216, 0.15));
+    --brand-stage-bg: radial-gradient(circle at 50% 55%, rgba(219, 234, 254, 0.85) 0%, rgba(236, 254, 255, 0.72) 42%, transparent 72%);
+    --tier-chip-bg: #EFF6FF;
+    --tier-chip-fg: #1D4ED8;
+    --tier-chip-border: #BFDBFE;
+    --ambient-blob-primary: rgba(37, 99, 235, 0.09);
+    --ambient-blob-red: rgba(220, 38, 38, 0.07);
 
-    --chat-student-bg: #F3E8FF;
-    --chat-student-fg: #3B0764;
-    --chat-student-border: #D8B4FE;
-    --chat-admin-bg: #F6F3FD;
-    --chat-admin-fg: #1A1033;
-    --chat-admin-border: #D7CEF0;
+    --chat-student-bg: #EFF6FF;
+    --chat-student-fg: #1E3A8A;
+    --chat-student-border: #BFDBFE;
+    --chat-admin-bg: #F5F9FE;
+    --chat-admin-fg: #0F1D36;
+    --chat-admin-border: #D1DFEE;
 
     /* Podium Metallics (Daylight Verified) */
     --podium-1-ring: #D97706;
     --podium-1-avatar-bg: #FEF3C7;
     --podium-1-avatar-fg: #92400E;
     --podium-1-badge-bg: #F59E0B;
-    --podium-1-badge-fg: #1A1033;
+    --podium-1-badge-fg: #0F1D36;
     --podium-1-points: #92400E;
     --podium-1-crown: #F59E0B;
     --podium-1-crown-shadow: drop-shadow(0 2px 5px rgba(217, 119, 6, 0.35));
     --podium-1-pedestal: linear-gradient(180deg, #FDE68A 0%, #F59E0B 100%);
-    --podium-1-icon: #1A1033;
+    --podium-1-icon: #0F1D36;
 
     --podium-2-ring: #64748B;
     --podium-2-avatar-bg: #F1F5F9;
@@ -476,9 +476,9 @@
     /* Chart (ScrollableBezierChart) */
     --chart-line: #0891B2;
     --chart-area-top: rgba(6, 182, 212, 0.22);
-    --chart-area-mid: rgba(124, 58, 237, 0.05);
+    --chart-area-mid: rgba(37, 99, 235, 0.05);
     --chart-area-end: rgba(255, 255, 255, 0);
-    --chart-grid: rgba(91, 33, 182, 0.10);
+    --chart-grid: rgba(29, 78, 216, 0.09);
     --chart-node-fill: #FFFFFF;
     --chart-node-stroke: #0E7490;
     --chart-active-halo: rgba(6, 182, 212, 0.26);
@@ -488,29 +488,29 @@
     --chart-fade-mid: rgba(255, 255, 255, 0.90);
     --chart-tooltip-border: rgba(6, 182, 212, 0.60);
     --chart-tooltip-fg: #FFFFFF;
-    --chart-tooltip-sub: #DDD6FE;
-    --chart-tooltip-date: #C4B5FD;
+    --chart-tooltip-sub: #DBEAFE;
+    --chart-tooltip-date: #93C5FD;
     --chart-tooltip-accent: #67E8F9;
-    --chart-scrollbar-track: #E6E0F5;
-    --chart-text-fill: #5F547D;
+    --chart-scrollbar-track: #E1EAF5;
+    --chart-text-fill: #4E627F;
 
     /* Scrollbar */
-    --scrollbar-track: #F4F1FC;
-    --scrollbar-thumb: #C4B5FD;
-    --scrollbar-thumb-hover: #A78BFA;
+    --scrollbar-track: #F4F8FD;
+    --scrollbar-thumb: #BFD3EC;
+    --scrollbar-thumb-hover: #94B4DA;
 
     /* Submit Button Override (ProposalsView) */
-    --proposal-submit-bg: #5B21B6;
+    --proposal-submit-bg: #1D4ED8;
     --proposal-submit-fg: #FFFFFF;
-    --proposal-submit-shadow: 0 3px 0 0 #3B0764, 0 8px 18px -6px rgba(91, 33, 182, 0.42);
+    --proposal-submit-shadow: 0 3px 0 0 #1E3A8A, 0 8px 18px -6px rgba(29, 78, 216, 0.38);
 
     /* Selection */
-    --selection-bg: rgba(109, 40, 217, 0.18);
-    --selection-fg: #4C1D95;
+    --selection-bg: rgba(37, 99, 235, 0.16);
+    --selection-fg: #1E3A8A;
 
     /* Autofill */
-    --autofill-bg: #F6F3FD;
-    --autofill-fg: #1A1033;
+    --autofill-bg: #F5F9FE;
+    --autofill-fg: #0F1D36;
     --brightness-hover: 0.97;
   }
 

@@ -345,7 +345,7 @@ const filteredActivities = computed(() => {
               cx="60"
               cy="60"
               r="52"
-              :stroke="previousTierTheme?.ringTrack ?? (isDark ? '#1F2937' : '#E6E0F5')"
+              :stroke="previousTierTheme?.ringTrack ?? (isDark ? '#1F2937' : '#E1EAF5')"
               stroke-width="5"
               :fill="currentTierTheme.ringFill"
               class="transition-colors duration-500"
