@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue';
 import {
   Trophy,
-  TrendingUp,
+  Users,
   ChevronLeft,
   Plus,
   Minus,
@@ -53,6 +53,7 @@ const leaderboardTab = ref<'school' | 'class'>('school');
 const schoolRankings = ref<StudentRankingView | null>(null);
 const classRankings = ref<StudentRankingView | null>(null);
 const loadingRankings = ref(false);
+let rankingsRequestId = 0;
 
 // Full Activities Modal State
 const isActivitiesOpen = ref(false);
@@ -120,22 +121,34 @@ const activeMotivationalMessage = computed(() => {
   return 'فوق‌العاده‌ای! به تلاشت ادامه بده...';
 });
 
-// Latest snapshot for rank
+// Latest snapshot for rank fallback
 const latestSnapshot = computed(() => {
   if (snapshotHistory.value.length === 0) return null;
   return snapshotHistory.value[snapshotHistory.value.length - 1];
 });
 
-const currentRank = computed(() => {
-  if (schoolRankings.value?.selfRank) {
-    return schoolRankings.value.selfRank.rank;
-  }
-  return latestSnapshot.value?.schoolRank ?? 1;
+const studentClassId = computed(() => authStore.user?.studentProfile?.classId ?? null);
+const hasClass = computed(() => !!studentClassId.value);
+
+const schoolRank = computed(
+  () => schoolRankings.value?.selfRank?.rank ?? latestSnapshot.value?.schoolRank ?? null,
+);
+
+const schoolTotalStudents = computed(() => schoolRankings.value?.totalActiveStudents ?? null);
+
+const classRank = computed(() => {
+  if (!hasClass.value) return null;
+  return classRankings.value?.selfRank?.rank ?? latestSnapshot.value?.classRank ?? null;
 });
 
-const totalStudents = computed(() => {
-  return schoolRankings.value?.totalActiveStudents ?? 1;
+const classTotalStudents = computed(() => {
+  if (!hasClass.value) return null;
+  return classRankings.value?.totalActiveStudents ?? null;
 });
+
+const activeRankings = computed(() =>
+  leaderboardTab.value === 'school' ? schoolRankings.value : classRankings.value,
+);
 
 // Load Initial Data
 onMounted(async () => {
@@ -183,12 +196,25 @@ async function loadDashboardData() {
       console.warn('Point flow report failed');
     }
 
-    // Pre-fetch school ranking overview
-    try {
-      const sRank = await api.get<StudentRankingView>('/rankings/school');
-      schoolRankings.value = sRank;
-    } catch (e) {
+    // Pre-fetch school and class ranking overviews in parallel
+    const classId = studentClassId.value;
+    const [schoolResult, classResult] = await Promise.allSettled([
+      api.get<StudentRankingView>('/rankings/school'),
+      classId
+        ? api.get<StudentRankingView>(`/rankings/class/${classId}`)
+        : Promise.resolve(null),
+    ]);
+
+    if (schoolResult.status === 'fulfilled') {
+      schoolRankings.value = schoolResult.value;
+    } else {
       console.warn('School rankings failed');
+    }
+
+    if (classResult.status === 'fulfilled') {
+      classRankings.value = classResult.value;
+    } else {
+      console.warn('Class rankings failed');
     }
   } finally {
     loading.value = false;
@@ -221,19 +247,27 @@ async function loadMoreHistory() {
   }
 }
 
-async function openLeaderboard() {
+async function openLeaderboard(tab: 'school' | 'class') {
+  leaderboardTab.value = tab;
   isLeaderboardOpen.value = true;
-  await fetchLeaderboard();
+  await fetchLeaderboard(tab);
 }
 
-async function fetchLeaderboard() {
+async function fetchLeaderboard(tab: 'school' | 'class' = leaderboardTab.value) {
+  const requestId = ++rankingsRequestId;
+
+  if (tab === 'class' && !studentClassId.value) {
+    loadingRankings.value = false;
+    return;
+  }
+
   loadingRankings.value = true;
   try {
-    if (leaderboardTab.value === 'school') {
+    if (tab === 'school') {
       const sRank = await api.get<StudentRankingView>('/rankings/school');
       schoolRankings.value = sRank;
     } else {
-      const classId = authStore.user?.studentProfile?.classId;
+      const classId = studentClassId.value;
       if (classId) {
         const cRank = await api.get<StudentRankingView>(`/rankings/class/${classId}`);
         classRankings.value = cRank;
@@ -242,7 +276,9 @@ async function fetchLeaderboard() {
   } catch (e) {
     console.error('Failed to load leaderboard', e);
   } finally {
-    loadingRankings.value = false;
+    if (requestId === rankingsRequestId) {
+      loadingRankings.value = false;
+    }
   }
 }
 
@@ -378,41 +414,150 @@ const filteredActivities = computed(() => {
       </div>
     </div>
 
-    <!-- Card 2: Interactive Rank Card -->
-    <div
-      class="bg-card rounded-3xl p-5 neon-border-green cursor-pointer hover:bg-surface-hover transition-all relative overflow-hidden"
-      @click="openLeaderboard"
-    >
-      <div
-        class="absolute -top-16 -left-16 w-36 h-36 bg-accent-green/15 dark:bg-neon-green/15 rounded-full blur-2xl pointer-events-none"
-      ></div>
-
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-xs font-semibold text-fg-muted">رتبه شما در مدرسه</span>
-          <div class="mt-1 flex items-baseline gap-2">
-            <span class="text-3xl font-extrabold text-fg-primary">
-              {{ toPersianDigits(currentRank) }}
-            </span>
-            <span class="text-xs font-medium text-fg-muted">
-              از {{ toPersianDigits(totalStudents) }} دانش‌آموز
-            </span>
-          </div>
-
-          <div class="flex items-center gap-1.5 mt-2 text-accent-green-text text-xs font-bold">
-            <TrendingUp class="w-3.5 h-3.5" />
-            <span>روند صعودی در هفته جاری</span>
-          </div>
-        </div>
-
+    <!-- Card 2: Split Interactive Rank Cards (School right / Class left in RTL) -->
+    <div class="grid grid-cols-2 gap-3 items-stretch">
+      <!-- School Ranking Card -->
+      <button
+        type="button"
+        class="min-w-0 w-full bg-card rounded-3xl p-3.5 sm:p-4 neon-border-green text-right cursor-pointer hover:bg-surface-hover active:scale-[0.98] transition-all relative overflow-hidden flex flex-col justify-between min-h-[104px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
+        :aria-label="
+          schoolRank !== null
+            ? `مشاهده رتبه‌بندی کل مدرسه، رتبه شما ${toPersianDigits(schoolRank)}`
+            : 'مشاهده رتبه‌بندی کل مدرسه'
+        "
+        @click="openLeaderboard('school')"
+      >
         <div
-          class="flex items-center gap-2 text-accent-green-text px-3 py-2 rounded-2xl border"
-          style="background-color: var(--accent-green-soft-bg); border-color: var(--accent-green-soft-border)"
-        >
-          <span class="text-xs font-bold">مشاهده رتبه‌بندی</span>
-          <ChevronLeft class="w-4 h-4" />
+          class="absolute -top-10 -left-10 w-24 h-24 bg-accent-green/15 dark:bg-neon-green/15 rounded-full blur-2xl pointer-events-none"
+        ></div>
+
+        <div class="relative flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <Trophy class="w-4 h-4 text-accent-green-text shrink-0" />
+            <span class="text-[11px] sm:text-xs font-semibold text-fg-muted whitespace-nowrap truncate">
+              رتبه در مدرسه
+            </span>
+          </div>
+          <ChevronLeft class="w-4 h-4 text-accent-green-text/80 shrink-0" />
         </div>
-      </div>
+
+        <div class="relative mt-3">
+          <div
+            v-if="loading && schoolRank === null"
+            class="h-7 w-12 rounded-lg bg-surface-hover animate-pulse"
+          ></div>
+          <span
+            v-else
+            class="block text-2xl sm:text-3xl font-extrabold text-fg-primary leading-none tabular-nums"
+          >
+            {{ schoolRank !== null ? toPersianDigits(schoolRank) : '—' }}
+          </span>
+
+          <span
+            v-if="schoolTotalStudents !== null"
+            class="block text-[11px] font-medium text-fg-muted mt-1.5"
+          >
+            از {{ toPersianDigits(schoolTotalStudents) }} نفر
+          </span>
+          <div
+            v-else-if="loading"
+            class="h-3.5 w-16 rounded bg-surface-hover animate-pulse mt-1.5"
+          ></div>
+          <span
+            v-else-if="schoolRank === null"
+            class="block text-[11px] font-medium text-fg-subtle mt-1.5"
+          >
+            نامشخص
+          </span>
+        </div>
+      </button>
+
+      <!-- Class Ranking Card -->
+      <button
+        type="button"
+        :disabled="!hasClass"
+        :class="[
+          'min-w-0 w-full rounded-3xl p-3.5 sm:p-4 text-right transition-all relative overflow-hidden flex flex-col justify-between min-h-[104px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus',
+          hasClass
+            ? 'bg-card neon-border-green cursor-pointer hover:bg-surface-hover active:scale-[0.98]'
+            : 'bg-surface-disabled border border-line-default cursor-not-allowed',
+        ]"
+        :aria-label="
+          !hasClass
+            ? 'رتبه در کلاس: بدون کلاس'
+            : classRank !== null
+              ? `مشاهده رتبه‌بندی کلاس من، رتبه شما ${toPersianDigits(classRank)}`
+              : 'مشاهده رتبه‌بندی کلاس من'
+        "
+        @click="hasClass && openLeaderboard('class')"
+      >
+        <div
+          v-if="hasClass"
+          class="absolute -top-10 -left-10 w-24 h-24 bg-accent-green/15 dark:bg-neon-green/15 rounded-full blur-2xl pointer-events-none"
+        ></div>
+
+        <div class="relative flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <Users
+              :class="[
+                'w-4 h-4 shrink-0',
+                hasClass ? 'text-accent-green-text' : 'text-fg-disabled',
+              ]"
+            />
+            <span
+              :class="[
+                'text-[11px] sm:text-xs font-semibold whitespace-nowrap truncate',
+                hasClass ? 'text-fg-muted' : 'text-fg-disabled',
+              ]"
+            >
+              رتبه در کلاس
+            </span>
+          </div>
+          <ChevronLeft
+            v-if="hasClass"
+            class="w-4 h-4 text-accent-green-text/80 shrink-0"
+          />
+        </div>
+
+        <div class="relative mt-3">
+          <div
+            v-if="hasClass && loading && classRank === null"
+            class="h-7 w-12 rounded-lg bg-surface-hover animate-pulse"
+          ></div>
+          <span
+            v-else
+            :class="[
+              'block text-2xl sm:text-3xl font-extrabold leading-none tabular-nums',
+              hasClass ? 'text-fg-primary' : 'text-fg-disabled',
+            ]"
+          >
+            {{ classRank !== null ? toPersianDigits(classRank) : '—' }}
+          </span>
+
+          <span
+            v-if="!hasClass"
+            class="block text-[11px] font-medium text-fg-disabled mt-1.5"
+          >
+            بدون کلاس
+          </span>
+          <span
+            v-else-if="classTotalStudents !== null"
+            class="block text-[11px] font-medium text-fg-muted mt-1.5"
+          >
+            از {{ toPersianDigits(classTotalStudents) }} نفر
+          </span>
+          <div
+            v-else-if="loading"
+            class="h-3.5 w-16 rounded bg-surface-hover animate-pulse mt-1.5"
+          ></div>
+          <span
+            v-else-if="classRank === null"
+            class="block text-[11px] font-medium text-fg-subtle mt-1.5"
+          >
+            نامشخص
+          </span>
+        </div>
+      </button>
     </div>
 
     <!-- Card 3: Weekly Balance History Graph Card -->
@@ -509,7 +654,7 @@ const filteredActivities = computed(() => {
                 ? 'bg-brand text-brand-on shadow-btn-primary'
                 : 'text-fg-muted hover:text-fg-primary',
             ]"
-            @click="leaderboardTab = 'school'; fetchLeaderboard()"
+            @click="leaderboardTab = 'school'; fetchLeaderboard('school')"
           >
             کل مدرسه
           </button>
@@ -520,25 +665,42 @@ const filteredActivities = computed(() => {
                 ? 'bg-brand text-brand-on shadow-btn-primary'
                 : 'text-fg-muted hover:text-fg-primary',
             ]"
-            @click="leaderboardTab = 'class'; fetchLeaderboard()"
+            @click="leaderboardTab = 'class'; fetchLeaderboard('class')"
           >
             کلاس من
           </button>
         </div>
 
-        <div v-if="loadingRankings" class="py-12 text-center text-fg-muted text-xs">
+        <div
+          v-if="leaderboardTab === 'class' && !hasClass"
+          class="py-12 text-center text-fg-subtle text-xs"
+        >
+          هنوز در کلاسی ثبت نشده‌اید.
+        </div>
+
+        <div
+          v-else-if="loadingRankings && !activeRankings"
+          class="py-12 text-center text-fg-muted text-xs"
+        >
           در حال بارگذاری رتبه‌بندی...
         </div>
 
-        <div v-else class="space-y-4">
+        <div
+          v-else-if="activeRankings && !activeRankings.topStudents?.length && !activeRankings.selfRank"
+          class="py-12 text-center text-fg-subtle text-xs"
+        >
+          هنوز اطلاعات رتبه‌بندی ثبت نشده است.
+        </div>
+
+        <div v-else-if="activeRankings" class="space-y-4">
           <!-- Top 3 Podium (Gamified) -->
           <div
-            v-if="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents?.length"
+            v-if="activeRankings.topStudents?.length"
             class="flex items-end justify-center gap-3 pt-6 pb-2"
           >
             <!-- 2nd Place -->
             <div
-              v-if="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[1]"
+              v-if="activeRankings.topStudents[1]"
               class="flex flex-col items-center flex-1 max-w-[95px]"
             >
               <div class="relative mb-2">
@@ -547,13 +709,13 @@ const filteredActivities = computed(() => {
                   style="box-shadow: 0 0 0 2px var(--podium-2-ring); background-color: var(--podium-2-avatar-bg)"
                 >
                   <img
-                    v-if="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[1].imageUrl"
-                    :src="resolveFileUrl((leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[1].imageUrl)"
-                    :alt="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[1].studentName"
+                    v-if="activeRankings.topStudents[1].imageUrl"
+                    :src="resolveFileUrl(activeRankings.topStudents[1].imageUrl)"
+                    :alt="activeRankings.topStudents[1].studentName"
                     class="w-full h-full object-cover"
                   />
                   <span v-else class="font-extrabold text-sm" style="color: var(--podium-2-avatar-fg)">
-                    {{ (leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[1].studentName?.[0] || '۲' }}
+                    {{ activeRankings.topStudents[1].studentName?.[0] || '۲' }}
                   </span>
                 </div>
                 <span
@@ -564,10 +726,10 @@ const filteredActivities = computed(() => {
                 </span>
               </div>
               <span class="text-[11px] font-bold text-fg-primary text-center line-clamp-1">
-                {{ (leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[1].studentName }}
+                {{ activeRankings.topStudents[1].studentName }}
               </span>
               <span class="text-[10px] text-fg-muted font-semibold mt-0.5">
-                {{ toPersianDigits((leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[1].points) }} نوین
+                {{ toPersianDigits(activeRankings.topStudents[1].points) }} نوین
               </span>
               <div
                 class="w-full h-16 rounded-t-xl mt-2 flex items-center justify-center"
@@ -579,7 +741,7 @@ const filteredActivities = computed(() => {
 
             <!-- 1st Place (Center / Taller) -->
             <div
-              v-if="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[0]"
+              v-if="activeRankings.topStudents[0]"
               class="flex flex-col items-center flex-1 max-w-[105px]"
             >
               <div class="relative mb-2">
@@ -588,13 +750,13 @@ const filteredActivities = computed(() => {
                   style="box-shadow: 0 0 0 2px var(--podium-1-ring), var(--shadow-accent-gold); background-color: var(--podium-1-avatar-bg)"
                 >
                   <img
-                    v-if="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[0].imageUrl"
-                    :src="resolveFileUrl((leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[0].imageUrl)"
-                    :alt="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[0].studentName"
+                    v-if="activeRankings.topStudents[0].imageUrl"
+                    :src="resolveFileUrl(activeRankings.topStudents[0].imageUrl)"
+                    :alt="activeRankings.topStudents[0].studentName"
                     class="w-full h-full object-cover"
                   />
                   <span v-else class="font-black text-base" style="color: var(--podium-1-avatar-fg)">
-                    {{ (leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[0].studentName?.[0] || '۱' }}
+                    {{ activeRankings.topStudents[0].studentName?.[0] || '۱' }}
                   </span>
                 </div>
                 <div
@@ -611,10 +773,10 @@ const filteredActivities = computed(() => {
                 </span>
               </div>
               <span class="text-xs font-extrabold text-fg-primary text-center line-clamp-1">
-                {{ (leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[0].studentName }}
+                {{ activeRankings.topStudents[0].studentName }}
               </span>
               <span class="text-[11px] font-bold mt-0.5" style="color: var(--podium-1-points)">
-                {{ toPersianDigits((leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[0].points) }} نوین
+                {{ toPersianDigits(activeRankings.topStudents[0].points) }} نوین
               </span>
               <div
                 class="w-full h-24 rounded-t-xl mt-2 flex items-center justify-center shadow-neon-gold"
@@ -626,7 +788,7 @@ const filteredActivities = computed(() => {
 
             <!-- 3rd Place -->
             <div
-              v-if="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[2]"
+              v-if="activeRankings.topStudents[2]"
               class="flex flex-col items-center flex-1 max-w-[95px]"
             >
               <div class="relative mb-2">
@@ -635,13 +797,13 @@ const filteredActivities = computed(() => {
                   style="box-shadow: 0 0 0 2px var(--podium-3-ring); background-color: var(--podium-3-avatar-bg)"
                 >
                   <img
-                    v-if="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[2].imageUrl"
-                    :src="resolveFileUrl((leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[2].imageUrl)"
-                    :alt="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[2].studentName"
+                    v-if="activeRankings.topStudents[2].imageUrl"
+                    :src="resolveFileUrl(activeRankings.topStudents[2].imageUrl)"
+                    :alt="activeRankings.topStudents[2].studentName"
                     class="w-full h-full object-cover"
                   />
                   <span v-else class="font-extrabold text-sm" style="color: var(--podium-3-avatar-fg)">
-                    {{ (leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[2].studentName?.[0] || '۳' }}
+                    {{ activeRankings.topStudents[2].studentName?.[0] || '۳' }}
                   </span>
                 </div>
                 <span
@@ -652,10 +814,10 @@ const filteredActivities = computed(() => {
                 </span>
               </div>
               <span class="text-[11px] font-bold text-fg-primary text-center line-clamp-1">
-                {{ (leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[2].studentName }}
+                {{ activeRankings.topStudents[2].studentName }}
               </span>
               <span class="text-[10px] text-fg-muted font-semibold mt-0.5">
-                {{ toPersianDigits((leaderboardTab === 'school' ? schoolRankings : classRankings)?.topStudents[2].points) }} نوین
+                {{ toPersianDigits(activeRankings.topStudents[2].points) }} نوین
               </span>
               <div
                 class="w-full h-12 rounded-t-xl mt-2 flex items-center justify-center"
@@ -668,23 +830,27 @@ const filteredActivities = computed(() => {
 
           <!-- Self Rank Highlight Card -->
           <div
-            v-if="(leaderboardTab === 'school' ? schoolRankings : classRankings)?.selfRank"
+            v-if="activeRankings.selfRank"
             class="p-4 rounded-2xl border flex items-center justify-between"
             style="background-color: var(--brand-soft-bg); border-color: var(--brand-soft-border)"
           >
             <div class="flex items-center gap-3">
               <div class="w-9 h-9 rounded-xl bg-brand text-brand-on font-black flex items-center justify-center text-sm">
-                {{ toPersianDigits((leaderboardTab === 'school' ? schoolRankings : classRankings)?.selfRank?.rank) }}
+                {{ toPersianDigits(activeRankings.selfRank.rank) }}
               </div>
               <div>
                 <span class="text-xs font-bold text-fg-primary">رتبه شما ({{ authStore.user?.firstName }} {{ authStore.user?.lastName }})</span>
                 <span class="text-[10px] block" :style="{ color: isDark ? 'var(--status-success-fg)' : 'rgb(var(--accent-cyan-text))' }">
-                  مجموع: {{ toPersianDigits((leaderboardTab === 'school' ? schoolRankings : classRankings)?.selfRank?.points) }} نوین
+                  مجموع: {{ toPersianDigits(activeRankings.selfRank.points) }} نوین
                 </span>
               </div>
             </div>
             <Award class="w-6 h-6" style="color: var(--brand-text)" />
           </div>
+        </div>
+
+        <div v-else class="py-12 text-center text-fg-subtle text-xs">
+          در حال حاضر دریافت اطلاعات رتبه‌بندی ممکن نیست.
         </div>
       </div>
     </BottomSheet>
