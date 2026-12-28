@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.1.0 - 2026-12-28
+
+### Added
+
+- Added a complete light theme (pale ice-blue white surfaces with royal blue and controlled cyan accents) while preserving the existing dark theme as default.
+- Added centralized theme management (`useTheme`) with `dark`, `light`, and `system` support, `localStorage` persistence, FOUC-preventing pre-paint initialization, and Capacitor `SystemBars` synchronization.
+- Added a direct theme toggle button in `StudentHeader` and `LoginView` displaying the active theme icon.
+- Added light-mode tier palettes (`TIER_THEMES_LIGHT`) in `@student-reward/shared`.
+
 ## 4.0.0 - 2026-11-20
 
 ### Added

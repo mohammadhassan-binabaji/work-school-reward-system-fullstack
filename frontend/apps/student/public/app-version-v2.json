@@ -36,13 +36,20 @@
       "notes": [
         "نمایش یادداشت‌های انتشار و بهبود روند به‌روزرسانی برنامه"
       ]
+    },
+    {
+      "version": "4.1.0",
+      "versionCode": 12,
+      "notes": [
+        "افزودن تم روشن با رنگ‌بندی سفید یخی و آبی"
+      ]
     }
   ],
   "channels": [
     {
       "id": "direct",
-      "version": "4.0.0",
-      "versionCode": 11,
+      "version": "4.1.0",
+      "versionCode": 12,
       "updateUrl": "/download/student.apk"
     }
   ]
