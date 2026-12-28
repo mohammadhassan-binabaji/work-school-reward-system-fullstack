@@ -43,13 +43,20 @@
       "notes": [
         "افزودن تم روشن با رنگ‌بندی سفید یخی و آبی"
       ]
+    },
+    {
+      "version": "4.1.1",
+      "versionCode": 13,
+      "notes": [
+        "نمایش جداگانه رتبه در مدرسه و رتبه در کلاس در صفحه پروفایل با دسترسی مستقیم به جدول رتبه‌بندی هر بخش"
+      ]
     }
   ],
   "channels": [
     {
       "id": "direct",
-      "version": "4.1.0",
-      "versionCode": 12,
+      "version": "4.1.1",
+      "versionCode": 13,
       "updateUrl": "/download/student.apk"
     }
   ]

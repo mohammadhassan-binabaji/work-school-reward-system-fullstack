@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.1 - 2026-12-28
+
+### Changed
+
+- Split the profile tab ranking card into two side-by-side RTL cards for school rank (`رتبه در مدرسه`) and class rank (`رتبه در کلاس`).
+- Removed the `«مشاهده رتبه‌بندی»` button and hardcoded trend label; tapping each card opens the leaderboard bottom sheet directly on its corresponding tab.
+- Added parallel pre-fetching for class and school rankings, race-safe tab refreshes, loading placeholders (`—` instead of `?? 1`), and muted/empty states when a student has no class.
+
 ## 4.1.0 - 2026-12-28
 
 ### Added
