@@ -39,8 +39,8 @@ const buttonLabel = computed(() =>
       leave-from-class="opacity-100 scale-100 rotate-0"
       leave-to-class="opacity-0 scale-75 rotate-45"
     >
-      <Sun v-if="isDark" key="sun" class="w-4 h-4" />
-      <Moon v-else key="moon" class="w-4 h-4" />
+      <Moon v-if="isDark" key="moon" class="w-4 h-4" />
+      <Sun v-else key="sun" class="w-4 h-4" />
     </Transition>
   </button>
 </template>
