@@ -54,6 +54,12 @@
   ],
   "channels": [
     {
+      "id": "cafeBazaar",
+      "version": "4.1.1",
+      "versionCode": 13,
+      "updateUrl": "https://cafebazaar.ir/app/ir.novineman.student"
+    },
+    {
       "id": "direct",
       "version": "4.1.1",
       "versionCode": 13,
