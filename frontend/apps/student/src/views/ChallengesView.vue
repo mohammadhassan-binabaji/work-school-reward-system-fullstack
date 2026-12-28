@@ -130,14 +130,14 @@ async function submitVerification() {
 <template>
   <div class="space-y-4 pb-24 pt-2">
     <!-- Header Banner -->
-    <div class="bg-dark-card rounded-3xl p-5 border-1.5 neon-border-green relative overflow-hidden">
+    <div class="bg-card rounded-3xl p-5 neon-border-green relative overflow-hidden">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-            <Flag class="w-5 h-5 text-neon-green" />
+          <h2 class="text-base font-extrabold text-fg-primary flex items-center gap-2">
+            <Flag class="w-5 h-5 text-accent-green-text" />
             <span>چالش‌ها و ماموریت‌ها</span>
           </h2>
-          <p class="text-xs text-slate-300 mt-1 max-w-[220px]">
+          <p class="text-xs text-fg-secondary mt-1 max-w-[220px]">
             چالش‌های موجود را تکمیل کن، مدرک ارسال کن و نوین کسب کن!
           </p>
         </div>
@@ -146,7 +146,7 @@ async function submitVerification() {
     </div>
 
     <!-- Loading State -->
-    <div v-if="loading" class="py-16 text-center text-slate-400 text-xs">
+    <div v-if="loading" class="py-16 text-center text-fg-muted text-xs">
       در حال بارگذاری چالش‌ها...
     </div>
 
@@ -158,16 +158,18 @@ async function submitVerification() {
         :class="[
           'rounded-3xl p-5 transition-all duration-300 relative overflow-hidden',
           act.isBanned
-            ? 'bg-[#10141D] opacity-60 grayscale border border-slate-800'
+            ? 'bg-surface-disabled opacity-80 border border-line-subtle'
             : act.isDone
-            ? 'bg-dark-card border border-emerald-500/40 opacity-80'
-            : 'bg-dark-card border-1.5 neon-border-green',
+            ? 'bg-card border opacity-90 shadow-arcade-card'
+            : 'bg-card neon-border-green',
         ]"
+        :style="act.isDone && !act.isBanned ? { borderColor: 'var(--status-success-border)' } : undefined"
       >
         <!-- Banned Banner -->
         <div
           v-if="act.isBanned"
-          class="mb-3 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center gap-2 text-rose-400 text-xs font-bold"
+          class="mb-3 p-2.5 rounded-xl border flex items-center gap-2 text-xs font-bold"
+          style="background-color: var(--status-danger-bg); border-color: var(--status-danger-border); color: var(--status-danger-fg)"
         >
           <Ban class="w-4 h-4 shrink-0" />
           <span>به دلیل ۳ بار رد شدن متوالی، دسترسی شما به این چالش مسدود شده است.</span>
@@ -176,7 +178,8 @@ async function submitVerification() {
         <!-- Completed Banner -->
         <div
           v-else-if="act.isDone"
-          class="mb-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2 text-emerald-400 text-xs font-bold"
+          class="mb-3 p-2.5 rounded-xl border flex items-center gap-2 text-xs font-bold"
+          style="background-color: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success-fg)"
         >
           <CheckCircle2 class="w-4 h-4 shrink-0" />
           <span>شما سقف مجاز این چالش را با موفقیت تکمیل کرده‌اید.</span>
@@ -184,9 +187,9 @@ async function submitVerification() {
 
         <div class="flex items-start justify-between gap-3">
           <div class="flex-1">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span
-                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700"
+                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface text-fg-secondary border border-line-strong"
               >
                 {{ act.type === 'CHALLENGE' ? 'چالش ویژه' : 'ماموریت مستمر' }}
               </span>
@@ -194,41 +197,43 @@ async function submitVerification() {
               <!-- Status badge if pending -->
               <span
                 v-if="act.verificationStatus === 'PENDING'"
-                class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 flex items-center gap-1"
+                class="text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1"
+                style="background-color: var(--status-info-bg); color: var(--status-info-fg); border-color: var(--status-info-border)"
               >
                 <Clock class="w-3 h-3" />
                 <span>در حال بررسی</span>
               </span>
             </div>
 
-            <h3 class="text-sm font-extrabold text-white mt-2">
+            <h3 class="text-sm font-extrabold text-fg-primary mt-2">
               {{ act.title }}
             </h3>
-            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            <p class="text-xs text-fg-muted mt-1 leading-relaxed">
               {{ act.description }}
             </p>
           </div>
 
           <!-- Points Reward Pill -->
           <div
-            class="bg-neon-green/10 border border-neon-green/40 px-3 py-1.5 rounded-2xl flex flex-col items-center shrink-0 shadow-neon-green"
+            class="border px-3 py-1.5 rounded-2xl flex flex-col items-center shrink-0 shadow-neon-green"
+            style="background-color: var(--accent-green-soft-bg); border-color: var(--accent-green-soft-border)"
           >
-            <span class="text-xs font-extrabold text-neon-green">
+            <span class="text-xs font-extrabold text-accent-green-text">
               {{ formatNovin(act.pointValue) }}
             </span>
-            <span class="text-[9px] text-slate-400 font-semibold mt-0.5">پاداش ثابت</span>
+            <span class="text-[9px] text-fg-muted font-semibold mt-0.5">پاداش ثابت</span>
           </div>
         </div>
 
         <!-- Card Footer: Completion Counter & CTA -->
-        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
-          <div class="text-[11px] text-slate-400 font-medium">
+        <div class="mt-4 pt-3 border-t border-line-subtle/80 flex items-center justify-between">
+          <div class="text-[11px] text-fg-muted font-medium">
             تکمیل شده:
-            <span class="text-white font-bold">
+            <span class="text-fg-primary font-bold">
               {{ toPersianDigits(act.completionCount ?? 0) }}
             </span>
             از
-            <span class="text-white font-bold">
+            <span class="text-fg-primary font-bold">
               {{ toPersianDigits(act.completionLimit) }}
             </span>
           </div>
@@ -236,10 +241,10 @@ async function submitVerification() {
           <button
             :disabled="act.isBanned || act.isDone || act.verificationStatus === 'PENDING'"
             :class="[
-              'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5',
+              'px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus',
               act.isBanned || act.isDone || act.verificationStatus === 'PENDING'
-                ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                : 'bg-neon-green text-[#0B0E14] hover:bg-neon-green-light shadow-neon-green',
+                ? 'bg-surface-disabled text-fg-disabled border border-line cursor-not-allowed'
+                : 'bg-accent-green text-accent-green-on hover:bg-neon-green-light shadow-btn-win active:translate-y-[1px]',
             ]"
             @click="openSubmission(act)"
           >
@@ -253,8 +258,8 @@ async function submitVerification() {
     <!-- Empty State -->
     <div v-else class="py-16 text-center space-y-3">
       <OwlMascot size="lg" variant="checking" class="mx-auto" />
-      <h3 class="text-sm font-bold text-white">هنوز چالشی تعریف نشده است</h3>
-      <p class="text-xs text-slate-400">به زودی چالش‌های جذاب به سامانه اضافه خواهند شد.</p>
+      <h3 class="text-sm font-bold text-fg-primary">هنوز چالشی تعریف نشده است</h3>
+      <p class="text-xs text-fg-muted">به زودی چالش‌های جذاب به سامانه اضافه خواهند شد.</p>
     </div>
 
     <!-- Bottom Sheet: Submission Modal -->
@@ -266,36 +271,36 @@ async function submitVerification() {
     >
       <div class="space-y-4">
         <!-- Recap Pill -->
-        <div class="p-3 rounded-2xl bg-[#161C28] border border-slate-700 flex items-center justify-between">
-          <span class="text-xs text-slate-300 font-medium">پاداش تکمیل این فعالیت:</span>
-          <span class="text-xs font-bold text-neon-green">
+        <div class="p-3 rounded-2xl bg-surface border border-line-strong flex items-center justify-between">
+          <span class="text-xs text-fg-secondary font-medium">پاداش تکمیل این فعالیت:</span>
+          <span class="text-xs font-bold text-accent-green-text">
             {{ formatNovin(selectedActivity?.pointValue) }}
           </span>
         </div>
 
         <!-- Text Description Field -->
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1.5">
+          <label class="block text-xs font-bold text-fg-secondary mb-1.5">
             توضیحات و گزارش انجام کار (الزامی):
           </label>
           <textarea
             v-model="textDescription"
             rows="3"
-            class="w-full bg-[#0F1420] border border-slate-700 rounded-2xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-neon-green transition-colors leading-relaxed"
+            class="w-full bg-surface-well border border-line-control rounded-2xl p-3 text-xs text-fg-primary placeholder:text-fg-subtle focus:outline-none focus:border-line-focus focus:shadow-[var(--focus-ring)] transition-all leading-relaxed"
             placeholder="در مورد نحوه انجام فعالیت و نتیجه آن توضیح دهید..."
           ></textarea>
         </div>
 
         <!-- Evidence Attachment (Dropzone & Camera Picker) -->
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1.5">
+          <label class="block text-xs font-bold text-fg-secondary mb-1.5">
             تصویر یا مدرک پیوست (اختیاری):
           </label>
 
           <!-- Upload Dropzone -->
           <div
             v-if="!fileAttachmentUrl"
-            class="border-2 border-dashed border-slate-700 hover:border-neon-green/60 rounded-2xl p-4 text-center cursor-pointer transition-colors relative bg-[#0F1420]/50"
+            class="border-2 border-dashed border-line-control hover:border-accent-green/60 rounded-2xl p-4 text-center cursor-pointer transition-colors relative bg-surface-well/60"
           >
             <input
               type="file"
@@ -305,13 +310,13 @@ async function submitVerification() {
               @change="handleFileUpload"
             />
             <div class="flex flex-col items-center gap-1.5">
-              <Upload class="w-6 h-6 text-neon-green" />
-              <span class="text-xs font-bold text-white">انتخاب یا عکس‌برداری مدرک</span>
-              <span class="text-[10px] text-slate-500">فرمت‌های مجاز: عکس یا فایل PDF تا حداکثر ۱۰ مگابایت</span>
+              <Upload class="w-6 h-6 text-accent-green-text" />
+              <span class="text-xs font-bold text-fg-primary">انتخاب یا عکس‌برداری مدرک</span>
+              <span class="text-[10px] text-fg-subtle">فرمت‌های مجاز: عکس یا فایل PDF تا حداکثر ۱۰ مگابایت</span>
             </div>
 
             <!-- In-Flight Progress -->
-            <div v-if="isUploading" class="mt-3 flex items-center justify-center gap-2 text-xs text-cyan-400">
+            <div v-if="isUploading" class="mt-3 flex items-center justify-center gap-2 text-xs text-accent-cyan-text">
               <RefreshCw class="w-4 h-4 animate-spin" />
               <span>در حال بارگذاری فایل...</span>
             </div>
@@ -320,17 +325,19 @@ async function submitVerification() {
           <!-- Attached File Preview -->
           <div
             v-else
-            class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between"
+            class="p-3 rounded-2xl border flex items-center justify-between"
+            style="background-color: var(--status-success-bg); border-color: var(--status-success-border)"
           >
             <div class="flex items-center gap-2">
-              <CheckCircle2 class="w-4 h-4 text-emerald-400" />
+              <CheckCircle2 class="w-4 h-4" style="color: var(--status-success-fg)" />
               <div>
-                <p class="text-xs font-bold text-white line-clamp-1">{{ uploadedFileName }}</p>
-                <span class="text-[10px] text-slate-400">{{ formatFileSize(uploadedFileSize) }}</span>
+                <p class="text-xs font-bold text-fg-primary line-clamp-1">{{ uploadedFileName }}</p>
+                <span class="text-[10px] text-fg-muted">{{ formatFileSize(uploadedFileSize) }}</span>
               </div>
             </div>
             <button
-              class="text-xs font-bold text-rose-400 hover:text-rose-300 p-1.5 rounded-lg transition-colors flex items-center gap-1"
+              class="text-xs font-bold p-1.5 rounded-lg transition-colors flex items-center gap-1 hover:brightness-[var(--brightness-hover)]"
+              style="color: var(--status-danger-fg)"
               @click="removeAttachment"
             >
               <Trash2 class="w-3.5 h-3.5" />
@@ -341,7 +348,8 @@ async function submitVerification() {
           <!-- Upload Error Banner -->
           <div
             v-if="uploadError"
-            class="mt-2 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-1.5"
+            class="mt-2 p-2.5 rounded-xl border text-xs flex items-center gap-1.5"
+            style="background-color: var(--status-danger-bg); border-color: var(--status-danger-border); color: var(--status-danger-fg)"
           >
             <AlertCircle class="w-4 h-4 shrink-0" />
             <span>{{ uploadError }}</span>
@@ -351,7 +359,8 @@ async function submitVerification() {
         <!-- Submit Error / Success Alert -->
         <div
           v-if="submitError"
-          class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-1.5"
+          class="p-2.5 rounded-xl border text-xs flex items-center gap-1.5"
+          style="background-color: var(--status-danger-bg); border-color: var(--status-danger-border); color: var(--status-danger-fg)"
         >
           <AlertCircle class="w-4 h-4 shrink-0" />
           <span>{{ submitError }}</span>
@@ -359,7 +368,8 @@ async function submitVerification() {
 
         <div
           v-if="submitSuccess"
-          class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs text-center font-bold"
+          class="p-3 rounded-xl border text-xs text-center font-bold"
+          style="background-color: var(--status-success-bg-strong); border-color: var(--status-success-border); color: var(--status-success-fg-soft)"
         >
           گزارش شما با موفقیت ثبت شد و در انتظار تایید مدیر سیستم است!
         </div>
@@ -367,7 +377,7 @@ async function submitVerification() {
         <!-- Submit Action -->
         <button
           :disabled="submitting || isUploading || submitSuccess"
-          class="w-full py-3 rounded-2xl bg-neon-green text-[#0B0E14] font-extrabold text-xs shadow-neon-green disabled:opacity-50 transition-all flex items-center justify-center gap-2 mt-4"
+          class="w-full py-3 rounded-2xl bg-accent-green text-accent-green-on font-extrabold text-xs shadow-btn-win disabled:opacity-50 active:translate-y-[1px] transition-all flex items-center justify-center gap-2 mt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
           @click="submitVerification"
         >
           <RefreshCw v-if="submitting" class="w-4 h-4 animate-spin" />

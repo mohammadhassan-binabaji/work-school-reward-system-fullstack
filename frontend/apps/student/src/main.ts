@@ -6,9 +6,11 @@ import App from './App.vue';
 import { router } from './router';
 import { setupPwa } from './pwa';
 import { restoreNativeSession } from './services/nativeAuth';
+import { initTheme } from './composables/useTheme';
 import './style.css';
 
 async function bootstrap() {
+  initTheme();
   const isAndroid = Capacitor.getPlatform() === 'android';
   api.setBaseUrl(isAndroid ? import.meta.env.VITE_API_BASE_URL : '/api/v1');
 

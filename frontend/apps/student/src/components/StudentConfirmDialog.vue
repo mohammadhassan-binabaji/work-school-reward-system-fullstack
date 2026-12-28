@@ -67,30 +67,31 @@ onUnmounted(() => {
     >
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-[60] flex items-center justify-center bg-[#05070B]/80 p-4 backdrop-blur-md"
+        class="fixed inset-0 z-[60] flex items-center justify-center p-4 backdrop-blur-md"
+        style="background-color: var(--scrim-strong-bg)"
         role="presentation"
         dir="rtl"
         @click.self="!loading && emit('cancel')"
       >
         <section
-          class="w-full max-w-sm rounded-3xl border border-neon-red/40 bg-[#121722] p-6 text-right shadow-[0_0_35px_rgba(255,61,0,0.2)]"
+          class="w-full max-w-sm rounded-3xl border border-accent-red/40 bg-elevated p-6 text-right shadow-arcade-danger"
           role="dialog"
           aria-modal="true"
           :aria-label="title"
         >
-          <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-neon-red/40 bg-neon-red/10 text-neon-red shadow-[0_0_18px_rgba(255,61,0,0.18)]">
+          <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-red/40 bg-accent-red/10 text-accent-red-text shadow-[var(--shadow-icon-danger)]">
             <AlertTriangle class="h-6 w-6" />
           </div>
-          <h2 class="text-base font-extrabold text-white">
+          <h2 class="text-base font-extrabold text-fg-primary">
             {{ title }}
           </h2>
-          <p class="mt-2 text-sm leading-6 text-slate-300">
+          <p class="mt-2 text-sm leading-6 text-fg-secondary">
             {{ message }}
           </p>
           <div class="mt-6 flex gap-2">
             <button
               type="button"
-              class="flex-1 rounded-xl border border-slate-700 bg-[#1A2230] px-4 py-2.5 text-sm font-bold text-slate-300 transition-colors hover:bg-slate-800 disabled:opacity-50"
+              class="flex-1 rounded-xl border border-line-control bg-surface-control px-4 py-2.5 text-sm font-bold text-fg-secondary transition-colors hover:bg-surface-hover disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
               :disabled="loading"
               @click="emit('cancel')"
             >
@@ -98,7 +99,7 @@ onUnmounted(() => {
             </button>
             <button
               type="button"
-              class="flex-1 rounded-xl bg-neon-red px-4 py-2.5 text-sm font-extrabold text-white shadow-[0_0_16px_rgba(255,61,0,0.24)] transition-all hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+              class="flex-1 rounded-xl bg-accent-red px-4 py-2.5 text-sm font-extrabold text-accent-red-on shadow-btn-danger transition-all hover:brightness-[var(--brightness-hover)] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
               :disabled="loading"
               @click="emit('confirm')"
             >

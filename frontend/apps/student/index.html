@@ -12,12 +12,46 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="نوین من" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <script>
+      (function () {
+        var STORAGE_KEY = 'novin_student_theme_mode';
+        var mode = 'dark';
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === 'dark' || saved === 'light' || saved === 'system') {
+            mode = saved;
+          }
+        } catch (e) {}
+
+        var resolved = mode;
+        if (mode === 'system') {
+          resolved =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        }
+
+        var root = document.documentElement;
+        root.classList.remove('dark', 'light');
+        root.classList.add(resolved);
+        root.setAttribute('data-theme', resolved);
+
+        var themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', resolved === 'light' ? '#F4F1FC' : '#0B0E14');
+        }
+        var appleMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (appleMeta) {
+          appleMeta.setAttribute('content', resolved === 'light' ? 'default' : 'black-translucent');
+        }
+      })();
+    </script>
     <title>سامانه پاداش دانش‌آموزی | پنل دانش‌آموز</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#0B0E14] text-white font-sans antialiased selection:bg-neon-green/30 selection:text-neon-green">
+  <body class="bg-canvas text-fg-primary font-sans antialiased">
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

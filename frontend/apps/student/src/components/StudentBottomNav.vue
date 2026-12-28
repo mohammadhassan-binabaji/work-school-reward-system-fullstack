@@ -48,7 +48,8 @@ function isActive(path: string): boolean {
 
 <template>
   <nav
-    class="fixed inset-x-0 bottom-0 z-40 bg-[#121722]/95 backdrop-blur-lg border-t border-neon-green/30 px-2 py-1 max-w-lg mx-auto shadow-[0_-5px_20px_rgba(100,221,23,0.15)]"
+    class="fixed inset-x-0 bottom-0 z-40 bg-elevated/95 backdrop-blur-lg px-2 py-1 max-w-lg mx-auto shadow-arcade-nav"
+    style="border-top: 1px solid var(--nav-border)"
   >
     <div class="flex items-center justify-around relative">
       <template v-for="item in navItems" :key="item.path">
@@ -56,16 +57,23 @@ function isActive(path: string): boolean {
         <router-link
           v-if="item.isCenter"
           :to="item.path"
-          class="relative -top-5 flex flex-col items-center group focus:outline-none"
+          class="relative -top-5 flex flex-col items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-line-focus rounded-2xl"
         >
           <div
             :class="[
-              'w-13 h-13 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg',
+              'w-[52px] h-[52px] rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg',
               isActive(item.path)
-                ? 'bg-neon-green text-[#0B0E14] shadow-neon-green scale-110'
-                : 'bg-[#161C28] text-slate-400 border border-slate-700 hover:text-white',
+                ? 'text-brand-on scale-110'
+                : 'bg-surface text-fg-muted border border-line-strong hover:text-fg-primary hover:bg-surface-hover',
             ]"
-            style="width: 52px; height: 52px;"
+            :style="
+              isActive(item.path)
+                ? {
+                    background: 'var(--grad-arcade-primary)',
+                    boxShadow: 'var(--shadow-btn-primary)',
+                  }
+                : undefined
+            "
           >
             <component :is="item.icon" class="w-6 h-6" />
           </div>
@@ -73,9 +81,14 @@ function isActive(path: string): boolean {
             :class="[
               'text-[10px] font-bold mt-1 px-2 py-0.5 rounded-full transition-colors whitespace-nowrap',
               isActive(item.path)
-                ? 'text-neon-green bg-neon-green/10 font-black'
-                : 'text-slate-400 group-hover:text-slate-300',
+                ? 'font-black'
+                : 'text-fg-muted group-hover:text-fg-secondary',
             ]"
+            :style="
+              isActive(item.path)
+                ? { color: 'var(--brand-text)', backgroundColor: 'var(--brand-soft-bg)' }
+                : undefined
+            "
           >
             {{ item.title }}
           </span>
@@ -85,23 +98,33 @@ function isActive(path: string): boolean {
         <router-link
           v-else
           :to="item.path"
-          class="flex flex-col items-center py-1 px-1.5 rounded-xl transition-all duration-200 group focus:outline-none flex-1"
+          class="flex flex-col items-center py-1 px-1.5 rounded-xl transition-all duration-200 group focus:outline-none focus-visible:ring-2 focus-visible:ring-line-focus flex-1"
         >
           <div
             :class="[
               'p-1.5 rounded-xl transition-all',
               isActive(item.path)
-                ? 'text-neon-green bg-neon-green/10 shadow-[0_0_10px_rgba(100,221,23,0.3)]'
-                : 'text-slate-400 group-hover:text-slate-200',
+                ? ''
+                : 'text-fg-muted group-hover:text-fg-soft',
             ]"
+            :style="
+              isActive(item.path)
+                ? {
+                    color: 'var(--brand-text)',
+                    backgroundColor: 'var(--brand-soft-bg)',
+                    boxShadow: 'var(--shadow-nav-item)',
+                  }
+                : undefined
+            "
           >
             <component :is="item.icon" class="w-5 h-5" />
           </div>
           <span
             :class="[
               'text-[10px] font-medium mt-0.5 text-center transition-colors truncate max-w-[64px]',
-              isActive(item.path) ? 'text-neon-green font-bold' : 'text-slate-400 group-hover:text-slate-300',
+              isActive(item.path) ? 'font-bold' : 'text-fg-muted group-hover:text-fg-secondary',
             ]"
+            :style="isActive(item.path) ? { color: 'var(--brand-text)' } : undefined"
           >
             {{ item.title }}
           </span>

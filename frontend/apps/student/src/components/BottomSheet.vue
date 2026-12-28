@@ -60,11 +60,11 @@ onUnmounted(() => {
 });
 
 const borderStyles = {
-  green: 'border-t-2 border-neon-green/60 shadow-[0_-8px_25px_rgba(100,221,23,0.25)]',
-  red: 'border-t-2 border-neon-red/60 shadow-[0_-8px_25px_rgba(255,61,0,0.25)]',
-  cyan: 'border-t-2 border-neon-cyan/60 shadow-[0_-8px_25px_rgba(0,229,255,0.25)]',
-  gold: 'border-t-2 border-neon-gold/60 shadow-[0_-8px_25px_rgba(255,214,0,0.25)]',
-  default: 'border-t border-slate-700 shadow-2xl',
+  green: 'border-t-2 border-neon-green/60 shadow-[var(--shadow-sheet-green)]',
+  red: 'border-t-2 border-neon-red/60 shadow-[var(--shadow-sheet-red)]',
+  cyan: 'border-t-2 border-neon-cyan/60 shadow-[var(--shadow-sheet-cyan)]',
+  gold: 'border-t-2 border-neon-gold/60 shadow-[var(--shadow-sheet-gold)]',
+  default: 'border-t border-line-strong shadow-arcade-sheet',
 };
 </script>
 
@@ -80,7 +80,8 @@ const borderStyles = {
     >
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-50 bg-[#0A0E1A]/80 backdrop-blur-md transition-all"
+        class="fixed inset-0 z-50 backdrop-blur-md transition-all"
+        style="background-color: var(--scrim-bg)"
         @click="emit('close')"
       ></div>
     </Transition>
@@ -96,7 +97,7 @@ const borderStyles = {
       <div
         v-if="isOpen"
         :class="[
-          'fixed inset-x-0 bottom-0 z-50 max-h-[90vh] flex flex-col bg-[#121722] rounded-t-3xl max-w-lg mx-auto',
+          'fixed inset-x-0 bottom-0 z-50 max-h-[90vh] flex flex-col bg-elevated rounded-t-3xl max-w-lg mx-auto',
           borderStyles[props.borderColor],
         ]"
         role="dialog"
@@ -106,16 +107,16 @@ const borderStyles = {
       >
         <!-- Top Drag Handle -->
         <div class="pt-3 pb-2 flex justify-center cursor-pointer" @click="emit('close')">
-          <div class="w-12 h-1.5 bg-slate-600 rounded-full"></div>
+          <div class="w-12 h-1.5 bg-line-handle rounded-full"></div>
         </div>
 
         <!-- Header -->
-        <div class="flex items-center justify-between px-5 py-3 border-b border-slate-800">
-          <h3 class="text-base font-bold text-white tracking-wide">
+        <div class="flex items-center justify-between px-5 py-3 border-b border-line-subtle">
+          <h3 class="text-base font-bold text-fg-primary tracking-wide">
             {{ title }}
           </h3>
           <button
-            class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            class="w-8 h-8 rounded-full bg-surface text-fg-muted hover:text-fg-primary hover:bg-surface-hover flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
             @click="emit('close')"
           >
             <X class="w-4 h-4" />
@@ -128,7 +129,7 @@ const borderStyles = {
         </div>
 
         <!-- Optional Footer / Action Area -->
-        <div v-if="$slots.footer" class="p-4 border-t border-slate-800 bg-[#0E131D] rounded-b-none">
+        <div v-if="$slots.footer" class="p-4 border-t border-line-subtle bg-surface-subtle rounded-b-none">
           <slot name="footer"></slot>
         </div>
       </div>

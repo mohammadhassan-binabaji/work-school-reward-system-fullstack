@@ -31,16 +31,18 @@ const variantImages: Record<string, string> = {
 
 <template>
   <div :class="['relative flex items-center justify-center select-none shrink-0', sizeClasses[props.size]]">
-    <!-- Outer ambient neon aura -->
+    <!-- Outer ambient aura -->
     <div
-      class="absolute inset-0 rounded-full blur-xl opacity-40 bg-gradient-to-tr from-cyan-500 via-blue-600 to-emerald-400"
+      class="absolute inset-0 rounded-full blur-xl transition-opacity duration-300"
+      style="background: var(--grad-mascot-aura); opacity: var(--mascot-aura-opacity)"
     ></div>
 
     <!-- Owl Mascot Image -->
     <img
       :src="variantImages[props.variant]"
       alt="Owl Mascot"
-      class="w-full h-full relative z-10 drop-shadow-[0_10px_20px_rgba(0,229,255,0.3)] object-contain"
+      class="w-full h-full relative z-10 object-contain"
+      style="filter: var(--mascot-shadow)"
     />
   </div>
 </template>

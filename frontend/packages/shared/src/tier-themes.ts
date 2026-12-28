@@ -133,6 +133,121 @@ export const TIER_THEMES: Record<string, TierTheme> = {
   },
 };
 
+export type TierThemeMode = 'dark' | 'light';
+
+export const TIER_THEMES_LIGHT: Record<string, TierTheme> = {
+  bronze_ember: {
+    id: 'bronze_ember',
+    nameFa: 'برنز (مسی درخشان)',
+    primary: '#EA580C',
+    textLight: '#C2410C',
+    border: 'rgba(234, 88, 12, 0.40)',
+    borderGlow: '0 10px 26px -8px rgba(234, 88, 12, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(234, 88, 12, 0.10)',
+    ringTrack: '#FFEDD5',
+    ringFill: 'rgba(234, 88, 12, 0.06)',
+  },
+  silver_cyber: {
+    id: 'silver_cyber',
+    nameFa: 'نقره‌ای (سایبر ملایم)',
+    primary: '#64748B',
+    textLight: '#475569',
+    border: 'rgba(100, 116, 139, 0.42)',
+    borderGlow: '0 10px 26px -8px rgba(100, 116, 139, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(100, 116, 139, 0.11)',
+    ringTrack: '#E2E8F0',
+    ringFill: 'rgba(100, 116, 139, 0.07)',
+  },
+  gold_aurelian: {
+    id: 'gold_aurelian',
+    nameFa: 'طلایی (درخشش پادشاهی)',
+    primary: '#D97706',
+    textLight: '#92400E',
+    border: 'rgba(217, 119, 6, 0.45)',
+    borderGlow: '0 10px 26px -8px rgba(217, 119, 6, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(245, 158, 11, 0.12)',
+    ringTrack: '#FEF3C7',
+    ringFill: 'rgba(245, 158, 11, 0.08)',
+  },
+  platinum_bioglaze: {
+    id: 'platinum_bioglaze',
+    nameFa: 'پلاتین (فیروزه‌ای هوشمند)',
+    primary: '#0D9488',
+    textLight: '#0F766E',
+    border: 'rgba(13, 148, 136, 0.42)',
+    borderGlow: '0 10px 26px -8px rgba(13, 148, 136, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(20, 184, 166, 0.11)',
+    ringTrack: '#CCFBF1',
+    ringFill: 'rgba(13, 148, 136, 0.07)',
+  },
+  diamond_aether: {
+    id: 'diamond_aether',
+    nameFa: 'الماس (نیلی آسمانی)',
+    primary: '#0284C7',
+    textLight: '#0369A1',
+    border: 'rgba(2, 132, 199, 0.44)',
+    borderGlow: '0 10px 26px -8px rgba(2, 132, 199, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(14, 165, 233, 0.12)',
+    ringTrack: '#E0F2FE',
+    ringFill: 'rgba(2, 132, 199, 0.07)',
+  },
+  cosmic_orchid: {
+    id: 'cosmic_orchid',
+    nameFa: 'ارکیده کیهانی (بنفش حماسی)',
+    primary: '#7E22CE',
+    textLight: '#6B21A8',
+    border: 'rgba(126, 34, 206, 0.40)',
+    borderGlow: '0 10px 26px -8px rgba(126, 34, 206, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(147, 51, 234, 0.11)',
+    ringTrack: '#F3E8FF',
+    ringFill: 'rgba(126, 34, 206, 0.07)',
+  },
+  ruby_forge: {
+    id: 'ruby_forge',
+    nameFa: 'یاقوت سرخ (قرمز پیشتاز)',
+    primary: '#DC2626',
+    textLight: '#C82800',
+    border: 'rgba(220, 38, 38, 0.40)',
+    borderGlow: '0 10px 26px -8px rgba(220, 38, 38, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(239, 68, 68, 0.10)',
+    ringTrack: '#FEE2E2',
+    ringFill: 'rgba(220, 38, 38, 0.06)',
+  },
+  emerald_oasis: {
+    id: 'emerald_oasis',
+    nameFa: 'زمرد (سبز شاهانه)',
+    primary: '#059669',
+    textLight: '#047857',
+    border: 'rgba(5, 150, 105, 0.42)',
+    borderGlow: '0 10px 26px -8px rgba(5, 150, 105, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(16, 185, 129, 0.11)',
+    ringTrack: '#D1FAE5',
+    ringFill: 'rgba(5, 150, 105, 0.07)',
+  },
+  midnight_obsidian: {
+    id: 'midnight_obsidian',
+    nameFa: 'ابسیدین (طلای سایه)',
+    primary: '#B45309',
+    textLight: '#92400E',
+    border: 'rgba(180, 83, 9, 0.44)',
+    borderGlow: '0 10px 26px -8px rgba(180, 83, 9, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(217, 119, 6, 0.11)',
+    ringTrack: '#FEF3C7',
+    ringFill: 'rgba(180, 83, 9, 0.08)',
+  },
+  apex_nebula: {
+    id: 'apex_nebula',
+    nameFa: 'کهکشان نئون (بنفش الکتریک)',
+    primary: '#E11D48',
+    textLight: '#BE123C',
+    border: 'rgba(225, 29, 72, 0.42)',
+    borderGlow: '0 10px 26px -8px rgba(225, 29, 72, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+    ambientBlob: 'rgba(244, 63, 94, 0.11)',
+    ringTrack: '#FFE4E6',
+    ringFill: 'rgba(225, 29, 72, 0.07)',
+  },
+};
+
 export const TIER_THEME_LIST: TierTheme[] = Object.values(TIER_THEMES);
 
 export const DEFAULT_TIER_THEMES_BY_LEVEL: Record<number, string> = {
@@ -147,12 +262,17 @@ export function getDefaultThemeId(tierNumber: number): string {
   return DEFAULT_TIER_THEMES_BY_LEVEL[tierNumber] || 'bronze_ember';
 }
 
-export function getTierTheme(themeId?: string | null, tierNumber?: number): TierTheme {
-  if (themeId && TIER_THEMES[themeId]) {
-    return TIER_THEMES[themeId];
+export function getTierTheme(
+  themeId?: string | null,
+  tierNumber?: number,
+  mode: TierThemeMode = 'dark',
+): TierTheme {
+  const palette = mode === 'light' ? TIER_THEMES_LIGHT : TIER_THEMES;
+  if (themeId && palette[themeId]) {
+    return palette[themeId];
   }
   if (tierNumber && DEFAULT_TIER_THEMES_BY_LEVEL[tierNumber]) {
-    return TIER_THEMES[DEFAULT_TIER_THEMES_BY_LEVEL[tierNumber]];
+    return palette[DEFAULT_TIER_THEMES_BY_LEVEL[tierNumber]];
   }
-  return TIER_THEMES.bronze_ember;
+  return palette.bronze_ember;
 }

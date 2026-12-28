@@ -118,13 +118,14 @@ async function confirmRedemption() {
 function getButtonState(r: Reward): {
   disabled: boolean;
   label: string;
-  style: string;
+  className: string;
+  style?: Record<string, string>;
 } {
   if (r.inventoryQuantity !== null && r.inventoryQuantity <= 0) {
     return {
       disabled: true,
       label: 'ناموجود',
-      style: 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700',
+      className: 'bg-surface-disabled text-fg-disabled cursor-not-allowed border border-line',
     };
   }
 
@@ -132,7 +133,12 @@ function getButtonState(r: Reward): {
     return {
       disabled: true,
       label: 'در حال بررسی',
-      style: 'bg-cyan-500/10 text-cyan-400 cursor-not-allowed border border-cyan-500/30',
+      className: 'cursor-not-allowed border',
+      style: {
+        backgroundColor: 'var(--status-info-bg)',
+        color: 'var(--status-info-fg)',
+        borderColor: 'var(--status-info-border)',
+      },
     };
   }
 
@@ -140,50 +146,86 @@ function getButtonState(r: Reward): {
     return {
       disabled: true,
       label: 'نوین ناکافی',
-      style: 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700',
+      className: 'bg-surface-disabled text-fg-disabled cursor-not-allowed border border-line',
     };
   }
 
   return {
     disabled: false,
     label: 'دریافت',
-    style: 'bg-neon-green text-[#0B0E14] hover:bg-neon-green-light shadow-neon-green font-black',
+    className:
+      'bg-accent-green text-accent-green-on hover:bg-neon-green-light shadow-btn-win font-black active:translate-y-[1px]',
   };
 }
 
-function getRequestStatusBadge(status: string): { label: string; style: string; icon: any } {
+function getRequestStatusBadge(status: string): {
+  label: string;
+  style: Record<string, string>;
+  icon: any;
+} {
   switch (status) {
     case 'PENDING_TO_APPROVE':
       return {
         label: 'در انتظار تایید',
-        style: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.3)]',
+        style: {
+          backgroundColor: 'var(--status-info-bg)',
+          color: 'var(--status-info-fg)',
+          borderColor: 'var(--status-info-border)',
+          boxShadow: 'var(--status-info-shadow)',
+        },
         icon: Clock,
       };
     case 'PENDING_TO_RECEIVE':
       return {
         label: 'در انتظار دریافت',
-        style: 'bg-cyan-500 text-slate-900 border-cyan-400 font-black shadow-[0_0_12px_rgba(6,182,212,0.5)]',
+        style: {
+          backgroundColor: 'var(--status-info-solid-bg)',
+          color: 'var(--status-info-solid-fg)',
+          borderColor: 'var(--status-info-solid-border)',
+          boxShadow: 'var(--status-info-solid-shadow)',
+          fontWeight: '900',
+        },
         icon: Package,
       };
     case 'COMPLETED':
       return {
         label: 'تحویل شده',
-        style: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 shadow-[0_0_10px_rgba(52,211,153,0.3)]',
+        style: {
+          backgroundColor: 'var(--status-success-bg)',
+          color: 'var(--status-success-fg)',
+          borderColor: 'var(--status-success-border)',
+          boxShadow: 'var(--status-success-shadow)',
+        },
         icon: CheckCircle2,
       };
     case 'DECLINED':
       return {
         label: 'رد شده',
-        style: 'bg-rose-500/15 text-rose-400 border-rose-500/40 shadow-[0_0_10px_rgba(244,63,94,0.3)]',
+        style: {
+          backgroundColor: 'var(--status-danger-bg)',
+          color: 'var(--status-danger-fg)',
+          borderColor: 'var(--status-danger-border)',
+          boxShadow: 'var(--status-danger-shadow)',
+        },
         icon: XCircle,
       };
     default:
       return {
         label: status,
-        style: 'bg-slate-800 text-slate-400 border-slate-700',
+        style: {
+          backgroundColor: 'var(--status-neutral-bg)',
+          color: 'var(--status-neutral-fg)',
+          borderColor: 'var(--status-neutral-border)',
+        },
         icon: Clock,
       };
   }
+}
+
+function getRequestCardBorder(status: string): string {
+  if (status === 'DECLINED') return 'var(--status-danger-border)';
+  if (status === 'COMPLETED') return 'var(--status-success-border)';
+  return 'var(--status-info-border)';
 }
 </script>
 
@@ -191,31 +233,31 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
   <div class="space-y-4 pb-24 pt-2">
     <!-- Header with Balance Pill Badge -->
     <div class="flex items-center justify-between px-1">
-      <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-        <Gift class="w-5 h-5 text-neon-green" />
+      <h2 class="text-base font-extrabold text-fg-primary flex items-center gap-2">
+        <Gift class="w-5 h-5 text-accent-green-text" />
         <span>جوایز و پاداش‌ها</span>
       </h2>
 
       <!-- Balance Pill (1100 ★ نوین) -->
       <div
-        class="bg-dark-card border border-neon-gold/50 px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-neon-gold"
+        class="bg-card border border-accent-gold/50 px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-neon-gold"
       >
-        <span class="text-xs font-black text-white">
+        <span class="text-xs font-black text-fg-primary">
           {{ toPersianDigits(studentBalance) }}
         </span>
-        <Star class="w-3.5 h-3.5 text-neon-gold fill-neon-gold" />
-        <span class="text-[11px] font-bold text-neon-gold">نوین</span>
+        <Star class="w-3.5 h-3.5 text-accent-gold-fill fill-current" />
+        <span class="text-[11px] font-bold text-accent-gold-text">نوین</span>
       </div>
     </div>
 
     <!-- 2-Segment Tab Toggle: Active Awards vs History -->
-    <div class="p-1 bg-[#161C28] rounded-2xl border border-slate-700/80 flex">
+    <div class="p-1 bg-surface rounded-2xl border border-line-strong/80 flex">
       <button
         :class="[
-          'flex-1 py-2 text-xs font-bold rounded-xl transition-all',
+          'flex-1 py-2 text-xs font-bold rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus',
           activeTab === 'active'
-            ? 'bg-neon-green text-[#0B0E14] shadow-neon-green'
-            : 'text-slate-400 hover:text-white',
+            ? 'bg-brand text-brand-on shadow-btn-primary'
+            : 'text-fg-muted hover:text-fg-primary',
         ]"
         @click="activeTab = 'active'"
       >
@@ -224,10 +266,10 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
 
       <button
         :class="[
-          'flex-1 py-2 text-xs font-bold rounded-xl transition-all relative',
+          'flex-1 py-2 text-xs font-bold rounded-xl transition-all relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus',
           activeTab === 'history'
-            ? 'bg-neon-green text-[#0B0E14] shadow-neon-green'
-            : 'text-slate-400 hover:text-white',
+            ? 'bg-brand text-brand-on shadow-btn-primary'
+            : 'text-fg-muted hover:text-fg-primary',
         ]"
         @click="activeTab = 'history'"
       >
@@ -235,8 +277,8 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         <span
           v-if="myRequests.length > 0"
           :class="[
-            'inline-block mr-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-extrabold',
-            activeTab === 'history' ? 'bg-[#0B0E14] text-neon-green' : 'bg-slate-700 text-slate-300',
+            'inline-block mr-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold',
+            activeTab === 'history' ? 'bg-brand-on text-brand' : 'bg-surface-control text-fg-secondary',
           ]"
         >
           {{ toPersianDigits(myRequests.length) }}
@@ -245,7 +287,7 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
     </div>
 
     <!-- Loading State -->
-    <div v-if="loading" class="py-16 text-center text-slate-400 text-xs">
+    <div v-if="loading" class="py-16 text-center text-fg-muted text-xs">
       در حال بارگذاری جوایز...
     </div>
 
@@ -255,13 +297,13 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         <div
           v-for="r in rewards"
           :key="r.id"
-          class="bg-dark-card rounded-3xl p-3.5 border-1.5 neon-border-green flex flex-col justify-between cursor-pointer hover:bg-[#161D2B] transition-all"
+          class="bg-card rounded-3xl p-3.5 neon-border-green flex flex-col justify-between cursor-pointer hover:bg-surface-hover transition-all"
           @click="openDetail(r)"
         >
           <!-- Top Area: Image / Mascot & Badge -->
           <div>
             <div
-              class="w-full h-28 rounded-2xl bg-[#0F1420] border border-slate-800 flex items-center justify-center overflow-hidden relative mb-2.5"
+              class="w-full h-28 rounded-2xl bg-surface-well border border-line-subtle flex items-center justify-center overflow-hidden relative mb-2.5"
             >
               <img
                 v-if="r.imageUrl"
@@ -269,27 +311,27 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
                 :alt="r.name"
                 class="w-full h-full object-cover"
               />
-              <div v-else class="flex flex-col items-center justify-center text-slate-600">
-                <Gift class="w-10 h-10 text-emerald-400/60" />
+              <div v-else class="flex flex-col items-center justify-center">
+                <Gift class="w-10 h-10 opacity-60" style="color: var(--status-success-fg)" />
               </div>
             </div>
 
             <!-- Title (2-line clamp) -->
-            <h3 class="text-xs font-extrabold text-white line-clamp-2 leading-snug min-h-[32px]">
+            <h3 class="text-xs font-extrabold text-fg-primary line-clamp-2 leading-snug min-h-[32px]">
               {{ r.name }}
             </h3>
 
             <div class="mt-2 flex items-center justify-between gap-1">
               <!-- Price with Star -->
-              <div class="flex items-center gap-1 text-neon-gold text-xs font-extrabold">
-                <Star class="w-3.5 h-3.5 fill-neon-gold" />
+              <div class="flex items-center gap-1 text-accent-gold-text text-xs font-extrabold">
+                <Star class="w-3.5 h-3.5 text-accent-gold-fill fill-current" />
                 <span>{{ formatNovin(r.pointPrice) }}</span>
               </div>
 
               <!-- Finite Inventory -->
               <span
                 v-if="r.inventoryQuantity !== null"
-                class="text-[10px] text-slate-400 whitespace-nowrap"
+                class="text-[10px] text-fg-muted whitespace-nowrap"
               >
                 موجودی: {{ toPersianDigits(r.inventoryQuantity) }}
               </span>
@@ -301,9 +343,10 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
             <button
               :disabled="getButtonState(r).disabled"
               :class="[
-                'w-full py-2 rounded-xl text-xs font-bold transition-all',
-                getButtonState(r).style,
+                'w-full py-2 rounded-xl text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus',
+                getButtonState(r).className,
               ]"
+              :style="getButtonState(r).style"
               @click.stop="openDetail(r)"
             >
               {{ getButtonState(r).label }}
@@ -312,7 +355,7 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         </div>
       </div>
 
-      <div v-else class="py-16 text-center text-slate-500 text-xs">
+      <div v-else class="py-16 text-center text-fg-subtle text-xs">
         در حال حاضر جایزه فعالی در سامانه وجود ندارد.
       </div>
     </div>
@@ -323,33 +366,25 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         <div
           v-for="req in myRequests"
           :key="req.id"
-          :class="[
-            'bg-dark-card rounded-3xl p-4 border relative overflow-hidden',
-            req.status === 'DECLINED'
-              ? 'border-rose-500/50'
-              : req.status === 'COMPLETED'
-              ? 'border-emerald-500/40'
-              : 'border-cyan-500/40',
-          ]"
+          class="bg-card rounded-3xl p-4 border relative overflow-hidden shadow-arcade-card"
+          :style="{ borderColor: getRequestCardBorder(req.status) }"
         >
           <div class="flex items-start justify-between gap-3">
             <div class="flex-1">
-              <h3 class="text-xs font-extrabold text-white">
+              <h3 class="text-xs font-extrabold text-fg-primary">
                 {{ req.reward?.name || 'جایزه درخواست‌شده' }}
               </h3>
 
-              <div class="mt-1.5 flex items-center gap-1 text-neon-gold text-xs font-bold">
-                <Star class="w-3.5 h-3.5 fill-neon-gold" />
+              <div class="mt-1.5 flex items-center gap-1 text-accent-gold-text text-xs font-bold">
+                <Star class="w-3.5 h-3.5 text-accent-gold-fill fill-current" />
                 <span>{{ formatNovin(req.priceAtRequest) }}</span>
               </div>
             </div>
 
-            <!-- Glowing Semantic Status Badge -->
+            <!-- Semantic Status Badge -->
             <div
-              :class="[
-                'px-3 py-1.5 rounded-2xl text-[11px] font-bold border flex items-center gap-1.5 shrink-0',
-                getRequestStatusBadge(req.status).style,
-              ]"
+              class="px-3 py-1.5 rounded-2xl text-[11px] font-bold border flex items-center gap-1.5 shrink-0"
+              :style="getRequestStatusBadge(req.status).style"
             >
               <component :is="getRequestStatusBadge(req.status).icon" class="w-3.5 h-3.5" />
               <span>{{ getRequestStatusBadge(req.status).label }}</span>
@@ -360,7 +395,8 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
           <button
             v-if="req.status === 'DECLINED'"
             type="button"
-            class="group mt-3 w-full p-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[11px] flex items-center justify-between text-right transition-colors hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300/70"
+            class="group mt-3 w-full p-2 rounded-xl border text-[11px] flex items-center justify-between text-right transition-all hover:brightness-[var(--brightness-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
+            style="background-color: var(--status-danger-bg); border-color: var(--status-danger-border); color: var(--status-danger-fg-soft)"
             @click="openHistoryDetail(req)"
           >
             <span>علت رد: {{ req.declineReason || 'نوین به حسابتان بازگردانده شد' }}</span>
@@ -371,7 +407,7 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         </div>
       </div>
 
-      <div v-else class="py-16 text-center text-slate-500 text-xs">
+      <div v-else class="py-16 text-center text-fg-subtle text-xs">
         شما تاکنون جایزه‌ای درخواست نکرده‌اید.
       </div>
     </div>
@@ -387,7 +423,7 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         <!-- Full Image -->
         <div
           v-if="selectedReward.imageUrl"
-          class="w-full rounded-2xl bg-[#0F1420] border border-slate-800 overflow-hidden"
+          class="w-full rounded-2xl bg-surface-well border border-line-subtle overflow-hidden"
         >
           <img
             :src="resolveFileUrl(selectedReward.imageUrl)"
@@ -397,24 +433,24 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         </div>
         <div
           v-else
-          class="w-full h-44 rounded-2xl bg-[#0F1420] border border-slate-800 flex items-center justify-center"
+          class="w-full h-44 rounded-2xl bg-surface-well border border-line-subtle flex items-center justify-center"
         >
-          <Gift class="w-16 h-16 text-emerald-400/60" />
+          <Gift class="w-16 h-16 opacity-60" style="color: var(--status-success-fg)" />
         </div>
 
         <!-- Price & Inventory Info -->
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-[#161C28] border border-slate-700">
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-surface border border-line-strong">
           <div>
-            <span class="text-[11px] text-slate-400 block">هزینه نوین:</span>
-            <span class="text-sm font-extrabold text-neon-gold flex items-center gap-1 mt-0.5">
-              <Star class="w-4 h-4 fill-neon-gold" />
+            <span class="text-[11px] text-fg-muted block">هزینه نوین:</span>
+            <span class="text-sm font-extrabold text-accent-gold-text flex items-center gap-1 mt-0.5">
+              <Star class="w-4 h-4 text-accent-gold-fill fill-current" />
               {{ formatNovin(selectedReward.pointPrice) }}
             </span>
           </div>
 
           <div class="text-left">
-            <span class="text-[11px] text-slate-400 block">موجودی باقی‌مانده:</span>
-            <span class="text-xs font-bold text-white mt-0.5 block">
+            <span class="text-[11px] text-fg-muted block">موجودی باقی‌مانده:</span>
+            <span class="text-xs font-bold text-fg-primary mt-0.5 block">
               {{ selectedReward.inventoryQuantity !== null ? toPersianDigits(selectedReward.inventoryQuantity) : 'نامحدود' }}
             </span>
           </div>
@@ -422,8 +458,8 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
 
         <!-- Description -->
         <div>
-          <h4 class="text-xs font-bold text-slate-300 mb-1">توضیحات و نحوه دریافت:</h4>
-          <p class="text-xs text-slate-400 leading-relaxed font-normal">
+          <h4 class="text-xs font-bold text-fg-secondary mb-1">توضیحات و نحوه دریافت:</h4>
+          <p class="text-xs text-fg-muted leading-relaxed font-normal">
             {{ selectedReward.description || 'توضیحات خاصی برای این جایزه ثبت نشده است.' }}
           </p>
         </div>
@@ -431,13 +467,14 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         <!-- Confirmation Warning Box -->
         <div
           v-if="isConfirming"
-          class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs space-y-1.5"
+          class="p-3.5 rounded-2xl border text-xs space-y-1.5"
+          style="background-color: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning-fg-soft)"
         >
           <div class="flex items-center gap-2 font-bold">
-            <AlertTriangle class="w-4 h-4 text-amber-400 shrink-0" />
+            <AlertTriangle class="w-4 h-4 shrink-0" style="color: var(--status-warning-fg)" />
             <span>توجه: جایزه به نام شما پس از ثبت درخواست در مدرسه رزرو خواهد شد</span>
           </div>
-          <p class="text-[11px] text-amber-200/80 leading-relaxed">
+          <p class="text-[11px] opacity-90 leading-relaxed">
             درخواست دریافت جایزه غیرقابل لغو توسط دانش‌آموز است. در صورت تایید مدیر، جایزه را به صورت فیزیکی تحویل خواهید گرفت.
           </p>
         </div>
@@ -445,14 +482,16 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
         <!-- Alert messages -->
         <div
           v-if="redeemError"
-          class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs"
+          class="p-2.5 rounded-xl border text-xs"
+          style="background-color: var(--status-danger-bg); border-color: var(--status-danger-border); color: var(--status-danger-fg)"
         >
           {{ redeemError }}
         </div>
 
         <div
           v-if="redeemSuccess"
-          class="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs text-center font-bold"
+          class="p-3 rounded-xl border text-xs text-center font-bold"
+          style="background-color: var(--status-success-bg-strong); border-color: var(--status-success-border); color: var(--status-success-fg-soft)"
         >
           درخواست دریافت جایزه با موفقیت ثبت شد!
         </div>
@@ -463,9 +502,10 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
             <button
               :disabled="getButtonState(selectedReward).disabled"
               :class="[
-                'w-full py-3 rounded-2xl text-xs font-extrabold transition-all',
-                getButtonState(selectedReward).style,
+                'w-full py-3 rounded-2xl text-xs font-extrabold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus',
+                getButtonState(selectedReward).className,
               ]"
+              :style="getButtonState(selectedReward).style"
               @click="isConfirming = true"
             >
               {{ getButtonState(selectedReward).label }}
@@ -475,14 +515,14 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
           <div v-else class="flex gap-2">
             <button
               :disabled="submitting"
-              class="flex-1 py-3 rounded-2xl bg-neon-green text-[#0B0E14] font-black text-xs shadow-neon-green disabled:opacity-50 flex items-center justify-center gap-2"
+              class="flex-1 py-3 rounded-2xl bg-accent-green text-accent-green-on font-black text-xs shadow-btn-win disabled:opacity-50 active:translate-y-[1px] flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
               @click="confirmRedemption"
             >
               <RefreshCw v-if="submitting" class="w-4 h-4 animate-spin" />
               <span>{{ submitting ? 'در حال ثبت...' : 'تایید نهایی و کسر نوین' }}</span>
             </button>
             <button
-              class="px-4 py-3 rounded-2xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold"
+              class="px-4 py-3 rounded-2xl bg-surface-control text-fg-secondary hover:text-fg-primary hover:bg-surface-hover text-xs font-bold transition-colors"
               @click="isConfirming = false"
             >
               انصراف
@@ -501,28 +541,36 @@ function getRequestStatusBadge(status: string): { label: string; style: string; 
     >
       <div v-if="selectedRequest" class="space-y-4">
         <!-- Rejection Explanation -->
-        <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/40 space-y-2">
-          <span class="text-[11px] font-bold text-rose-400 block">علت رد درخواست توسط مدیر:</span>
-          <p class="text-xs font-semibold text-white leading-relaxed">
+        <div
+          class="p-4 rounded-2xl border space-y-2"
+          style="background-color: var(--status-danger-bg); border-color: var(--status-danger-border)"
+        >
+          <span class="text-[11px] font-bold block" style="color: var(--status-danger-fg)">
+            علت رد درخواست توسط مدیر:
+          </span>
+          <p class="text-xs font-semibold text-fg-primary leading-relaxed">
             {{ selectedRequest.declineReason || 'دلیلی توسط مدیر ثبت نشده است.' }}
           </p>
         </div>
 
         <!-- Static Point Refund Notice -->
-        <div class="p-4 rounded-2xl bg-[#161C28] border border-neon-cyan/40 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-neon-cyan/20 text-neon-cyan flex items-center justify-center shrink-0">
+        <div class="p-4 rounded-2xl bg-surface border border-accent-cyan/40 flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl text-accent-cyan-text flex items-center justify-center shrink-0"
+            style="background-color: var(--accent-cyan-soft-bg)"
+          >
             <CheckCircle2 class="w-5 h-5" />
           </div>
           <div>
-            <h4 class="text-xs font-bold text-white">بازگشت خودکار نوین</h4>
-            <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
+            <h4 class="text-xs font-bold text-fg-primary">بازگشت خودکار نوین</h4>
+            <p class="text-[11px] text-fg-secondary mt-0.5 leading-relaxed">
               نوین‌های کسر شده برای این درخواست به حساب شما بازگردانده شد.
             </p>
           </div>
         </div>
 
         <button
-          class="w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-colors"
+          class="w-full py-2.5 rounded-2xl bg-surface-control hover:bg-surface-hover text-fg-primary text-xs font-bold transition-colors"
           @click="isHistoryDetailOpen = false"
         >
           بستن

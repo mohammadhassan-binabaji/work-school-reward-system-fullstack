@@ -36,7 +36,7 @@ onBeforeUnmount(() => visibilityTracker.disconnect());
     <!-- Top Action Row -->
     <div class="flex items-center justify-between px-1">
       <button
-        class="flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white"
+        class="flex items-center gap-1.5 text-xs font-bold text-fg-secondary hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus rounded-lg"
         @click="router.back()"
       >
         <ChevronRight class="w-4 h-4" />
@@ -45,7 +45,8 @@ onBeforeUnmount(() => visibilityTracker.disconnect());
 
       <button
         v-if="notifStore.unreadCount > 0"
-        class="text-xs font-bold text-neon-green hover:underline flex items-center gap-1"
+        class="text-xs font-bold hover:underline flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus rounded-lg"
+        style="color: var(--brand-text)"
         @click="notifStore.markAllAsRead"
       >
         <CheckCheck class="w-4 h-4" />
@@ -54,18 +55,21 @@ onBeforeUnmount(() => visibilityTracker.disconnect());
     </div>
 
     <!-- Page Title -->
-    <div class="bg-dark-card rounded-3xl p-4 border border-slate-800 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-2xl bg-neon-green/15 text-neon-green flex items-center justify-center">
+    <div class="bg-card rounded-3xl p-4 border border-line-subtle shadow-arcade-card flex items-center gap-3">
+      <div
+        class="w-10 h-10 rounded-2xl flex items-center justify-center"
+        style="background-color: var(--brand-soft-bg); color: var(--brand-text)"
+      >
         <Bell class="w-5 h-5" />
       </div>
       <div>
-        <h2 class="text-sm font-extrabold text-white">اعلان‌ها و پیام‌های سیستم</h2>
-        <span class="text-[11px] text-slate-400">آخرین رویدادها و تغییرات وضعیت درخواست‌ها</span>
+        <h2 class="text-sm font-extrabold text-fg-primary">اعلان‌ها و پیام‌های سیستم</h2>
+        <span class="text-[11px] text-fg-muted">آخرین رویدادها و تغییرات وضعیت درخواست‌ها</span>
       </div>
     </div>
 
     <!-- Loading State -->
-    <div v-if="notifStore.loading" class="py-16 text-center text-slate-400 text-xs">
+    <div v-if="notifStore.loading" class="py-16 text-center text-fg-muted text-xs">
       در حال بارگذاری اعلان‌ها...
     </div>
 
@@ -77,41 +81,47 @@ onBeforeUnmount(() => visibilityTracker.disconnect());
         :class="[
           'p-4 rounded-3xl border transition-all',
           item.readStatus === 'UNREAD'
-            ? 'bg-[#151D2C] border-neon-green/40 shadow-[0_0_12px_rgba(100,221,23,0.15)]'
-            : 'bg-dark-card border-slate-800 opacity-75',
+            ? 'bg-surface-unread'
+            : 'bg-card border-line-subtle opacity-80',
         ]"
+        :style="
+          item.readStatus === 'UNREAD'
+            ? { borderColor: 'var(--unread-border)', boxShadow: 'var(--unread-shadow)' }
+            : undefined
+        "
         v-auto-read="{ id: item.id, unread: item.readStatus === 'UNREAD' }"
       >
         <div class="flex items-center justify-between gap-2">
-          <h4 class="text-xs font-extrabold text-white flex items-center gap-2">
+          <h4 class="text-xs font-extrabold text-fg-primary flex items-center gap-2">
             <span
               v-if="item.readStatus === 'UNREAD'"
-              class="w-2 h-2 rounded-full bg-neon-green animate-pulse"
+              class="w-2 h-2 rounded-full bg-brand animate-pulse"
             ></span>
             <span>{{ item.subject }}</span>
           </h4>
-          <span class="text-[10px] text-slate-400">
+          <span class="text-[10px] text-fg-muted">
             {{ formatJalaliDateTime(item.createdAt) }}
           </span>
         </div>
 
-        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+        <p class="text-xs text-fg-secondary mt-2 leading-relaxed">
           {{ item.body }}
         </p>
       </div>
     </div>
 
     <!-- Empty State -->
-    <div v-else class="py-16 text-center text-slate-500 text-xs">
+    <div v-else class="py-16 text-center text-fg-subtle text-xs">
       اعلان جدیدی وجود ندارد.
     </div>
 
     <div
       v-if="!notifStore.loading && notifStore.totalPages > 0"
-      class="flex items-center justify-between rounded-2xl border border-slate-800 bg-dark-card p-3"
+      class="flex items-center justify-between rounded-2xl border border-line-subtle bg-card shadow-arcade-card p-3"
     >
       <button
-        class="flex items-center gap-1 rounded-xl bg-[#161C28] px-3 py-2 text-xs font-bold text-neon-green disabled:opacity-40"
+        class="flex items-center gap-1 rounded-xl bg-surface hover:bg-surface-hover px-3 py-2 text-xs font-bold disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
+        style="color: var(--brand-text)"
         :disabled="notifStore.currentPage <= 1 || notifStore.loading"
         aria-label="صفحه قبلی"
         @click="notifStore.goToPage(notifStore.currentPage - 1)"
@@ -119,11 +129,12 @@ onBeforeUnmount(() => visibilityTracker.disconnect());
         <ChevronRight class="h-4 w-4" />
         <span>قبلی</span>
       </button>
-      <span class="text-xs font-semibold text-slate-300">
+      <span class="text-xs font-semibold text-fg-secondary">
         صفحه {{ toPersianDigits(notifStore.currentPage) }} از {{ toPersianDigits(notifStore.totalPages) }}
       </span>
       <button
-        class="flex items-center gap-1 rounded-xl bg-[#161C28] px-3 py-2 text-xs font-bold text-neon-green disabled:opacity-40"
+        class="flex items-center gap-1 rounded-xl bg-surface hover:bg-surface-hover px-3 py-2 text-xs font-bold disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-focus"
+        style="color: var(--brand-text)"
         :disabled="notifStore.currentPage >= notifStore.totalPages || notifStore.loading"
         aria-label="صفحه بعدی"
         @click="notifStore.goToPage(notifStore.currentPage + 1)"

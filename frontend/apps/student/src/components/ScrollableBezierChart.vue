@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { toPersianDigits, formatJalaliDate, type StudentBalancePoint } from '@student-reward/shared';
+import { useTheme } from '../composables/useTheme';
+
+const { isDark } = useTheme();
 
 const props = withDefaults(
   defineProps<{
@@ -446,7 +449,7 @@ onUnmounted(() => {
           :y1="tick.y"
           x2="100%"
           :y2="tick.y"
-          stroke="rgba(255, 255, 255, 0.08)"
+          style="stroke: var(--chart-grid)"
           stroke-dasharray="3 3"
           stroke-width="1"
         />
@@ -470,14 +473,14 @@ onUnmounted(() => {
         }"
       >
         <defs>
-          <!-- Neon Area Gradient -->
+          <!-- Area Gradient -->
           <linearGradient id="balanceAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.28" />
-            <stop offset="70%" stop-color="#00F0FF" stop-opacity="0.06" />
-            <stop offset="100%" stop-color="#00F0FF" stop-opacity="0" />
+            <stop offset="0%" style="stop-color: var(--chart-area-top)" stop-opacity="1" />
+            <stop offset="70%" style="stop-color: var(--chart-area-mid)" stop-opacity="1" />
+            <stop offset="100%" style="stop-color: var(--chart-area-end)" stop-opacity="1" />
           </linearGradient>
 
-          <!-- Neon Glow Filter -->
+          <!-- Neon Glow Filter (applied in dark mode) -->
           <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="2.5" result="blur" />
             <feMerge>
@@ -495,11 +498,11 @@ onUnmounted(() => {
           <path
             :d="bezierPath"
             fill="none"
-            stroke="#00F0FF"
+            style="stroke: var(--chart-line)"
             stroke-width="2.5"
             stroke-linecap="round"
             stroke-linejoin="round"
-            filter="url(#neonGlow)"
+            :filter="isDark ? 'url(#neonGlow)' : undefined"
           />
 
           <!-- Data Point Nodes & X-Axis Labels -->
@@ -509,8 +512,7 @@ onUnmounted(() => {
               :cx="pt.x"
               :cy="pt.y"
               r="3.5"
-              fill="#0B0E14"
-              stroke="#00F0FF"
+              style="fill: var(--chart-node-fill); stroke: var(--chart-node-stroke)"
               stroke-width="1.8"
             />
 
@@ -519,8 +521,8 @@ onUnmounted(() => {
               :x="pt.x"
               :y="zeroBaselineY + 16"
               text-anchor="middle"
-              class="text-[9px] fill-slate-400 font-medium"
-              style="direction: ltr"
+              class="text-[9px] font-medium"
+              style="direction: ltr; fill: var(--chart-text-fill)"
             >
               {{ formatShortDate(pt.date) }}
             </text>
@@ -534,7 +536,7 @@ onUnmounted(() => {
               :y1="activePoint.y"
               :x2="activePoint.x"
               :y2="zeroBaselineY"
-              stroke="#00F0FF"
+              style="stroke: var(--chart-line)"
               stroke-width="1.5"
               stroke-dasharray="2 3"
             />
@@ -544,15 +546,14 @@ onUnmounted(() => {
               :cx="activePoint.x"
               :cy="activePoint.y"
               r="9"
-              fill="rgba(0, 240, 255, 0.25)"
-              stroke="#00F0FF"
+              style="fill: var(--chart-active-halo); stroke: var(--chart-line)"
               stroke-width="1.5"
             />
             <circle
               :cx="activePoint.x"
               :cy="activePoint.y"
               r="4"
-              fill="#FFFFFF"
+              style="fill: var(--chart-active-dot)"
             />
           </g>
         </template>
@@ -564,7 +565,7 @@ onUnmounted(() => {
             :y1="zeroBaselineY"
             :x2="viewportWidth"
             :y2="zeroBaselineY"
-            stroke="rgba(0, 240, 255, 0.4)"
+            style="stroke: var(--chart-empty-line)"
             stroke-width="1.5"
             stroke-dasharray="4 4"
           />
@@ -572,7 +573,8 @@ onUnmounted(() => {
             :x="viewportWidth / 2"
             :y="zeroBaselineY - 30"
             text-anchor="middle"
-            class="text-[11px] fill-slate-400 font-medium"
+            class="text-[11px] font-medium"
+            style="fill: var(--chart-text-fill)"
           >
             هنوز تاریخچه کافی ثبت نشده است
           </text>
@@ -582,8 +584,12 @@ onUnmounted(() => {
 
     <!-- Sticky Left Y-Axis Overlay -->
     <div
-      class="absolute top-0 bottom-0 left-0 flex flex-col justify-between pointer-events-none z-10 bg-gradient-to-r from-[#111726] via-[#111726]/90 to-transparent pr-1"
-      :style="{ width: `${yAxisWidth}px`, height: `${chartHeight}px` }"
+      class="absolute top-0 bottom-0 left-0 flex flex-col justify-between pointer-events-none z-10 pr-1"
+      :style="{
+        width: `${yAxisWidth}px`,
+        height: `${chartHeight}px`,
+        background: 'linear-gradient(to right, var(--chart-fade-from), var(--chart-fade-mid), transparent)',
+      }"
     >
       <div
         v-for="tick in yTicks"
@@ -591,7 +597,7 @@ onUnmounted(() => {
         class="absolute left-1 transform -translate-y-1/2 flex items-center"
         :style="{ top: `${tick.y}px` }"
       >
-        <span class="text-[9px] font-bold text-slate-400">
+        <span class="text-[9px] font-bold text-fg-muted">
           {{ toPersianDigits(tick.value) }}
         </span>
       </div>
@@ -608,17 +614,18 @@ onUnmounted(() => {
     >
       <div
         v-if="isTooltipVisible && activePoint"
-        class="absolute pointer-events-none z-20 transform -translate-x-1/2 px-2.5 py-1 rounded-xl bg-slate-900/90 backdrop-blur-md border border-neon-cyan/50 shadow-[0_4px_16px_rgba(0,240,255,0.25)] flex flex-col items-center whitespace-nowrap"
+        class="absolute pointer-events-none z-20 transform -translate-x-1/2 px-2.5 py-1 rounded-xl bg-tooltip/90 backdrop-blur-md shadow-[var(--shadow-tooltip)] flex flex-col items-center whitespace-nowrap"
         :style="{
           left: `${tooltipPosition.left}px`,
           top: `${tooltipPosition.top}px`,
+          border: '1px solid var(--chart-tooltip-border)',
         }"
       >
-        <span class="text-[11px] font-extrabold text-white flex items-center gap-1">
-          <span class="text-neon-cyan">{{ toPersianDigits(activePoint.balance) }}</span>
-          <span class="text-[9px] font-medium text-slate-300">نوین</span>
+        <span class="text-[11px] font-extrabold flex items-center gap-1" style="color: var(--chart-tooltip-fg)">
+          <span style="color: var(--chart-tooltip-accent)">{{ toPersianDigits(activePoint.balance) }}</span>
+          <span class="text-[9px] font-medium" style="color: var(--chart-tooltip-sub)">نوین</span>
         </span>
-        <span class="text-[9px] text-slate-400 font-semibold" style="direction: ltr">
+        <span class="text-[9px] font-semibold" style="direction: ltr; color: var(--chart-tooltip-date)">
           {{ formatShortDate(activePoint.date) }}
         </span>
       </div>
@@ -627,12 +634,14 @@ onUnmounted(() => {
     <!-- Bottom Mini Scrollbar / Indicator Pill -->
     <div
       v-if="props.balancePoints.length > 7"
-      class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-16 h-1 rounded-full bg-slate-800 overflow-hidden"
+      class="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-16 h-1 rounded-full overflow-hidden"
+      style="background-color: var(--chart-scrollbar-track)"
     >
       <div
-        class="h-full bg-gradient-to-r from-neon-cyan/60 to-neon-cyan rounded-full transition-all duration-100"
+        class="h-full rounded-full transition-all duration-100"
         :style="{
           width: '35%',
+          background: 'var(--grad-energy-cyan)',
           transform: `translateX(${(scrollProgressPercent - 50) * 0.9}%)`,
         }"
       ></div>
