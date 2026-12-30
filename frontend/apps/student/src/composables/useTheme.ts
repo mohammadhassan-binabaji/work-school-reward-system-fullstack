@@ -60,6 +60,11 @@ const isLight = computed(() => resolvedTheme.value === 'light');
 function syncMetaTags(theme: ResolvedTheme): void {
   if (typeof document === 'undefined') return;
 
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  if (colorSchemeMeta) {
+    colorSchemeMeta.setAttribute('content', theme === 'light' ? 'only light' : 'dark');
+  }
+
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
     themeMeta.setAttribute('content', THEME_META_COLORS[theme]);

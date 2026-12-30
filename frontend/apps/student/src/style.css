@@ -264,6 +264,7 @@
 
   :root.light {
     color-scheme: light;
+    color-scheme: only light;
 
     /* Backgrounds & Surfaces (Very Pale Ice-Blue White + Pure White Cards) */
     --bg-canvas: 244 248 253;         /* #F4F8FD */

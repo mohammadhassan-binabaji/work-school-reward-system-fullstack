@@ -49,6 +49,12 @@ function createFakeDom(prefersLight = false) {
       themeMeta.value = v;
     }),
   };
+  const colorSchemeMeta = {
+    value: 'dark',
+    setAttribute: vi.fn((_k: string, v: string) => {
+      colorSchemeMeta.value = v;
+    }),
+  };
   const appleMeta = {
     value: 'black-translucent',
     setAttribute: vi.fn((_k: string, v: string) => {
@@ -56,6 +62,7 @@ function createFakeDom(prefersLight = false) {
     }),
   };
   metaMap.set('meta[name="theme-color"]', themeMeta);
+  metaMap.set('meta[name="color-scheme"]', colorSchemeMeta);
   metaMap.set('meta[name="apple-mobile-web-app-status-bar-style"]', appleMeta);
 
   const listeners: Array<(event: { matches: boolean }) => void> = [];
@@ -95,6 +102,7 @@ function createFakeDom(prefersLight = false) {
     classes,
     attrs,
     themeMeta,
+    colorSchemeMeta,
     appleMeta,
     storage,
     mediaQuery,
@@ -131,6 +139,7 @@ describe('useTheme', () => {
     expect(dom.classes.has('dark')).toBe(true);
     expect(dom.classes.has('light')).toBe(false);
     expect(dom.themeMeta.value).toBe(THEME_META_COLORS.dark);
+    expect(dom.colorSchemeMeta.value).toBe('dark');
     expect(dom.appleMeta.value).toBe('black-translucent');
   });
 
@@ -149,6 +158,7 @@ describe('useTheme', () => {
     expect(dom.classes.has('dark')).toBe(false);
     expect(dom.attrs.get('data-theme')).toBe('light');
     expect(dom.themeMeta.value).toBe(THEME_META_COLORS.light);
+    expect(dom.colorSchemeMeta.value).toBe('only light');
     expect(dom.appleMeta.value).toBe('default');
   });
 

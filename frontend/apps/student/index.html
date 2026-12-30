@@ -6,6 +6,7 @@
     <link rel="alternate icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta name="theme-color" content="#0B0E14" />
+    <meta name="color-scheme" content="dark" />
     <meta name="description" content="سامانه هوشمند پاداش و ماموریت‌های دانش‌آموزی نوین من" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -36,6 +37,10 @@
         root.classList.add(resolved);
         root.setAttribute('data-theme', resolved);
 
+        var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (colorSchemeMeta) {
+          colorSchemeMeta.setAttribute('content', resolved === 'light' ? 'only light' : 'dark');
+        }
         var themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) {
           themeMeta.setAttribute('content', resolved === 'light' ? '#F4F8FD' : '#0B0E14');
