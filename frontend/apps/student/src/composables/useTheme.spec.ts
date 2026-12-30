@@ -3,18 +3,23 @@ import { Capacitor, SystemBarsStyle } from '@capacitor/core';
 import {
   THEME_STORAGE_KEY,
   THEME_META_COLORS,
+  THEME_NAV_BAR_COLORS,
   __resetThemeForTests,
   useTheme,
 } from './useTheme';
 
-const { setStyleMock } = vi.hoisted(() => ({
+const { setStyleMock, applyThemeMock } = vi.hoisted(() => ({
   setStyleMock: vi.fn(),
+  applyThemeMock: vi.fn(),
 }));
 
 vi.mock('@capacitor/core', () => ({
   Capacitor: {
     isNativePlatform: vi.fn(() => false),
   },
+  registerPlugin: vi.fn(() => ({
+    applyTheme: applyThemeMock,
+  })),
   SystemBars: {
     setStyle: setStyleMock,
   },
@@ -225,16 +230,31 @@ describe('useTheme', () => {
     expect(themeMode.value).toBe('dark');
   });
 
-  it('syncs Capacitor SystemBars style on native platforms', () => {
+  it('syncs Capacitor SystemBars style and system chrome colors on native platforms', async () => {
     createFakeDom(false);
     vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
     setStyleMock.mockReset().mockResolvedValue(undefined);
+    applyThemeMock.mockReset().mockResolvedValue(undefined);
 
     const { initTheme, setThemeMode } = useTheme();
     initTheme();
-    expect(setStyleMock).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Dark });
+    await vi.waitFor(() => {
+      expect(setStyleMock).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Dark });
+      expect(applyThemeMock).toHaveBeenLastCalledWith({
+        isLight: false,
+        statusBarColor: THEME_META_COLORS.dark,
+        navigationBarColor: THEME_NAV_BAR_COLORS.dark,
+      });
+    });
 
     setThemeMode('light');
-    expect(setStyleMock).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Light });
+    await vi.waitFor(() => {
+      expect(setStyleMock).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Light });
+      expect(applyThemeMock).toHaveBeenLastCalledWith({
+        isLight: true,
+        statusBarColor: THEME_META_COLORS.light,
+        navigationBarColor: THEME_NAV_BAR_COLORS.light,
+      });
+    });
   });
 });

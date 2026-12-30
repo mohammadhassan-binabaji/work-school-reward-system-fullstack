@@ -48,8 +48,8 @@ function isActive(path: string): boolean {
 
 <template>
   <nav
-    class="fixed inset-x-0 bottom-0 z-40 bg-elevated/95 backdrop-blur-lg px-2 py-1 max-w-lg mx-auto shadow-arcade-nav"
-    style="border-top: 1px solid var(--nav-border)"
+    class="fixed inset-x-0 bottom-0 z-40 bg-elevated/95 backdrop-blur-lg pt-1 max-w-lg mx-auto shadow-arcade-nav"
+    style="border-top: 1px solid var(--nav-border); padding-bottom: calc(0.25rem + var(--safe-bottom)); padding-left: calc(0.5rem + var(--safe-left)); padding-right: calc(0.5rem + var(--safe-right))"
   >
     <div class="flex items-center justify-around relative">
       <template v-for="item in navItems" :key="item.path">

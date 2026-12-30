@@ -76,9 +76,12 @@ function continueAfterPasswordSaveFailure() {
 </script>
 
 <template>
-  <div class="relative min-h-screen flex flex-col justify-start items-center px-5 pt-2 mt-2 pb-8 max-w-sm mx-auto">
+  <div
+    class="relative min-h-screen flex flex-col justify-start items-center px-5 mt-2 max-w-sm mx-auto"
+    style="padding-top: calc(0.5rem + var(--safe-top)); padding-bottom: calc(2rem + var(--safe-bottom))"
+  >
     <!-- Discrete theme switcher on login -->
-    <div class="absolute left-4 top-2 z-10">
+    <div class="absolute left-4 z-10" style="top: calc(0.5rem + var(--safe-top))">
       <ThemeSelector variant="floating" />
     </div>
 

@@ -22,6 +22,11 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
   },
+  plugins: {
+    SystemBars: {
+      initialViewportFitValueHint: 'cover',
+    },
+  },
 };
 
 export default config;

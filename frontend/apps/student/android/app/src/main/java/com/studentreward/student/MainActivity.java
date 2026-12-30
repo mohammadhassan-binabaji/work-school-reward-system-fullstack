@@ -1,10 +1,12 @@
 package com.studentreward.student;
 
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import androidx.annotation.NonNull;
 import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewFeature;
 
@@ -14,8 +16,23 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NativeAuthPlugin.class);
+        registerPlugin(SystemChromePlugin.class);
         super.onCreate(savedInstanceState);
         disableSystemForceDark();
+        SystemChromePlugin.applyPersistedTheme(this);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        SystemChromePlugin.applyPersistedTheme(this);
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // Re-apply after Capacitor SystemBars resets decorView background to android.R.attr.windowBackground
+        getWindow().getDecorView().post(() -> SystemChromePlugin.applyPersistedTheme(this));
     }
 
     private void disableSystemForceDark() {

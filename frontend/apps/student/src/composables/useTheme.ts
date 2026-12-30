@@ -1,5 +1,15 @@
 import { computed, readonly, ref } from 'vue';
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
+
+interface SystemChromePlugin {
+  applyTheme(options: {
+    isLight: boolean;
+    statusBarColor: string;
+    navigationBarColor: string;
+  }): Promise<void>;
+}
+
+const SystemChrome = registerPlugin<SystemChromePlugin>('SystemChrome');
 
 export type ThemeMode = 'dark' | 'light' | 'system';
 export type ResolvedTheme = 'dark' | 'light';
@@ -8,6 +18,10 @@ export const THEME_STORAGE_KEY = 'novin_student_theme_mode';
 export const THEME_META_COLORS: Record<ResolvedTheme, string> = {
   dark: '#0B0E14',
   light: '#F4F8FD',
+};
+export const THEME_NAV_BAR_COLORS: Record<ResolvedTheme, string> = {
+  dark: '#121722',
+  light: '#FFFFFF',
 };
 
 const themeMode = ref<ThemeMode>('dark');
@@ -80,9 +94,23 @@ function syncCapacitorSystemBars(theme: ResolvedTheme): void {
   if (!Capacitor.isNativePlatform()) return;
   try {
     const style = theme === 'light' ? SystemBarsStyle.Light : SystemBarsStyle.Dark;
-    void SystemBars.setStyle({ style }).catch((error: unknown) => {
-      console.warn('Could not update Capacitor system bar style:', error);
-    });
+    const isLightTheme = theme === 'light';
+    const applyChrome = () =>
+      SystemChrome.applyTheme({
+        isLight: isLightTheme,
+        statusBarColor: THEME_META_COLORS[theme],
+        navigationBarColor: THEME_NAV_BAR_COLORS[theme],
+      }).catch((error: unknown) => {
+        console.warn('Could not update Android system chrome colors:', error);
+      });
+
+    void SystemBars.setStyle({ style })
+      .catch((error: unknown) => {
+        console.warn('Could not update Capacitor system bar style:', error);
+      })
+      .finally(() => {
+        void applyChrome();
+      });
   } catch (error) {
     console.warn('SystemBars API unavailable:', error);
   }

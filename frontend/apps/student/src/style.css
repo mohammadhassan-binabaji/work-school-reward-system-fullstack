@@ -13,6 +13,12 @@
   :root.dark {
     color-scheme: dark;
 
+    /* Safe-area insets (bridges native env() and Capacitor 8 injected CSS vars) */
+    --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+    --safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+
     /* Backgrounds & Surfaces */
     --bg-canvas: 11 14 20;            /* #0B0E14 */
     --bg-canvas-accent: 11 14 20;     /* #0B0E14 */
