@@ -142,10 +142,7 @@ async function confirmAppExit() {
     <template v-else>
       <div class="w-full max-w-lg mx-auto flex flex-col min-h-screen relative shadow-arcade-shell bg-canvas">
         <StudentHeader />
-        <main
-          class="flex-1 pt-2"
-          style="padding-bottom: calc(0.5rem + var(--safe-bottom)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right))"
-        >
+        <main class="flex-1 px-4 py-2">
           <router-view />
         </main>
         <StudentBottomNav />

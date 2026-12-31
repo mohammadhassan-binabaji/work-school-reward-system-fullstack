@@ -41,8 +41,7 @@ async function confirmLogout() {
 
 <template>
   <header
-    class="sticky top-0 z-40 bg-canvas/90 backdrop-blur-md border-b border-line-subtle pb-3 flex items-center justify-between gap-2"
-    style="padding-top: calc(0.75rem + var(--safe-top)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right))"
+    class="sticky top-0 z-40 bg-canvas/90 backdrop-blur-md border-b border-line-subtle px-4 py-3 flex items-center justify-between gap-2"
   >
     <!-- Right side: Student Profile Avatar & Info -->
     <div class="flex items-center gap-3 min-w-0">

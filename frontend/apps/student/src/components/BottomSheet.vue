@@ -124,19 +124,12 @@ const borderStyles = {
         </div>
 
         <!-- Scrollable Content -->
-        <div
-          class="flex-1 overflow-y-auto px-5 py-4 overscroll-contain"
-          :style="!$slots.footer ? { paddingBottom: 'calc(1rem + var(--safe-bottom))' } : undefined"
-        >
+        <div class="flex-1 overflow-y-auto px-5 py-4 overscroll-contain">
           <slot></slot>
         </div>
 
         <!-- Optional Footer / Action Area -->
-        <div
-          v-if="$slots.footer"
-          class="p-4 border-t border-line-subtle bg-surface-subtle rounded-b-none"
-          style="padding-bottom: calc(1rem + var(--safe-bottom))"
-        >
+        <div v-if="$slots.footer" class="p-4 border-t border-line-subtle bg-surface-subtle rounded-b-none">
           <slot name="footer"></slot>
         </div>
       </div>

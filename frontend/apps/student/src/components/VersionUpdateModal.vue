@@ -104,8 +104,7 @@ function onRetry() {
   <Teleport to="body">
     <div
       v-if="isMandatory"
-      class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-canvas dark:bg-scrim px-5 text-center"
-      style="padding-top: calc(1.25rem + var(--safe-top)); padding-bottom: calc(1.25rem + var(--safe-bottom))"
+      class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-canvas dark:bg-scrim p-5 text-center"
       dir="rtl"
     >
       <section
@@ -236,8 +235,7 @@ function onRetry() {
   <Teleport to="body">
     <div
       v-if="isOptional && !isMandatory"
-      class="fixed inset-x-4 z-40 mx-auto max-w-md rounded-2xl border border-accent-cyan/40 bg-elevated/95 p-4 shadow-[var(--shadow-toast-cyan)] backdrop-blur-md"
-      style="bottom: calc(5rem + var(--safe-bottom))"
+      class="fixed inset-x-4 bottom-20 z-40 mx-auto max-w-md rounded-2xl border border-accent-cyan/40 bg-elevated/95 p-4 shadow-[var(--shadow-toast-cyan)] backdrop-blur-md"
       dir="rtl"
     >
       <div class="flex items-start gap-3">
@@ -370,8 +368,8 @@ function onRetry() {
   <Teleport to="body">
     <div
       v-if="hasError && !isMandatory"
-      class="fixed inset-x-4 z-40 mx-auto flex max-w-md items-center justify-between rounded-xl border p-3 text-xs shadow-lg"
-      style="top: calc(0.75rem + var(--safe-top)); background-color: var(--status-warning-bg-banner); border-color: var(--status-warning-border-banner); color: var(--status-warning-fg-banner)"
+      class="fixed inset-x-4 top-3 z-40 mx-auto flex max-w-md items-center justify-between rounded-xl border p-3 text-xs shadow-lg"
+      style="background-color: var(--status-warning-bg-banner); border-color: var(--status-warning-border-banner); color: var(--status-warning-fg-banner)"
       dir="rtl"
     >
       <div class="flex items-center gap-2">
