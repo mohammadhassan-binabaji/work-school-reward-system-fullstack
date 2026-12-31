@@ -50,19 +50,26 @@
       "notes": [
         "نمایش جداگانه رتبه در مدرسه و رتبه در کلاس در صفحه پروفایل با دسترسی مستقیم به جدول رتبه‌بندی هر بخش"
       ]
+    },
+    {
+      "version": "4.1.2",
+      "versionCode": 14,
+      "notes": [
+        "رفع مشکل تداخل و غیرقابل کلیک شدن دکمه‌های بالا و پایین صفحه در برخی دستگاه‌ها"
+      ]
     }
   ],
   "channels": [
     {
       "id": "cafeBazaar",
-      "version": "4.1.1",
-      "versionCode": 13,
+      "version": "4.1.2",
+      "versionCode": 14,
       "updateUrl": "https://cafebazaar.ir/app/ir.novineman.student"
     },
     {
       "id": "direct",
-      "version": "4.1.1",
-      "versionCode": 13,
+      "version": "4.1.2",
+      "versionCode": 14,
       "updateUrl": "/download/student.apk"
     }
   ]

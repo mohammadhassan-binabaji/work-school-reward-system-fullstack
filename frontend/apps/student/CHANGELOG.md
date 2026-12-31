@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.2 - 2026-12-31
+
+### Fixed
+
+- Disabled OS-level Force Dark on Android 10 / MIUI 12 (`forceDarkAllowed="false"`, `WebSettingsCompat` opt-out, and `color-scheme: only light`) so the light theme renders accurately.
+- Synchronized Android status bar and navigation bar backgrounds and icon contrast with the active app theme via `SystemChromePlugin`.
+- Removed `viewport-fit=cover` from `index.html` so Capacitor 8 `SystemBars` consistently applies native window-inset padding across WebView versions (preventing top/bottom header and navigation overlap and unclickable buttons on WebView >= 140).
+
 ## 4.1.1 - 2026-12-28
 
 ### Changed
